@@ -14,6 +14,14 @@ export class ToolbarComponent extends BaseComponent {
     return new ToggleComponent({ parent: this.root, id });
   }
 
+  // Rendered with `hasSelectAll`. The id is derived from the toolbar id, which a parent-only
+  // lookup does not know.
+  async getSelectAllButton() {
+    const id = this.id ?? (await this.root.getAttribute('id'));
+
+    return new ButtonComponent({ parent: this.root, id: `${id}-select-all` });
+  }
+
   async getSearchWrapper() {
     const { searchMode } = await this.getState();
 

@@ -8,6 +8,7 @@ export { CardComponent } from './CardComponent.js';
 export { ChatComponent } from './ChatComponent.js';
 export { CheckboxComponent } from './CheckboxComponent.js';
 export { ContentSwitcherComponent } from './ContentSwitcherComponent.js';
+export { DataGridComponent } from './DataGridComponent.js';
 export { DateTimePickerComponent } from './DateTimePickerComponent.js';
 export { DateTimeRangeComponent } from './DateTimeRangeComponent.js';
 export { DropDownMenuComponent } from './DropDownMenuComponent.js';

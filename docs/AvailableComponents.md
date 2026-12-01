@@ -11,6 +11,7 @@ Components covered by the test utils:
 - `ChatComponent`
 - `CheckboxComponent`
 - `ContentSwitcherComponent`
+- `DataGridComponent`
 - `DateTimePickerComponent`
 - `DateTimeRangeComponent`
 - `DropDownMenuComponent`
@@ -230,6 +231,56 @@ Use `ContentSwitcherComponent` for LX content switchers.
   - `getIcon()` - returns the content switcher item icon **component** (`IconComponent`).
   - `getBadge()` - returns the content switcher item badge **component** (`BadgeComponent`).
 - `getReadOnlyData()` - returns the read-only data **locator**. _Async_.
+
+---
+
+### `DataGridComponent`
+
+Use `DataGridComponent` for LX data grids.
+
+**Component selector (data-component):** `lx-data-grid`
+
+Rows are looked up by the row id (the item `idAttribute` value) inside their own grid, so two grids
+on one page with the same row ids do not collide. With virtualization, only the rows around the
+scrolled area are rendered; scroll the table to bring a row into the DOM.
+
+At `max-width: 800px` the grid shows its rows as an appendable list instead of the table
+(`state.layout = 'list'`). Use `getResponsiveList()` there, row getters work in the table layout.
+
+**Available methods:**
+
+- `getRoot()` - returns the data grid component root **locator**.
+- `getComponentId()` - returns the component id, read from `data-id` when the wrapper was created without one. _Async_.
+- `getLabel()` - returns the header label **locator** (`showHeader`).
+- `getDescription()` - returns the header description **locator** (`showHeader`).
+- `getBadge({ id })` - returns one header badge **component** (`BadgeComponent`) by `badgeDefinitions` id.
+- `getToolbar()` - returns the toolbar **component** (`ToolbarComponent`), which holds the search, the toolbar actions and the select all button (`hasSelecting`; for `selectionKind = 'single'` only while a row is selected, to clear the selection). _Async_.
+- `getSelectionStatus()` - returns the selected rows count **locator** in the toolbar, shown while rows are selected.
+- `getSelectionActionButton({ id })` - returns a selection action button **component** (`ButtonComponent`) by `selectionActionDefinitions` id, shown while rows are selected.
+- `getSelectionActionsMenu()` - returns the selection actions **component** (`DropDownMenuComponent`), which narrow screens show instead of the buttons when there is more than one selection action. _Async_.
+- `getColumnHeaders()` - returns a **locator** matching every column header.
+- `getColumnHeader({ id })` - returns one column header **locator** by column id (carries `aria-sort`).
+- `getSortButton({ id })` - returns the sort button **locator** of one column header (`hasSorting`).
+- `getRows()` - returns a **locator** matching every rendered row.
+- `getRow({ id, n })` - returns one row **wrapper** by row id or zero-based position in the grid's current order (after sorting). With virtualization, the row at that position must be rendered. Not available for `layout = 'list'`, use `getResponsiveList()`. _Async_.
+  - `getId()` - returns the row id.
+  - `getRoot()` - returns the row root **locator** (carries `lx-selected` and `lx-category-*`).
+  - `getCells()` - returns a **locator** matching every data cell, without the selection and action cells.
+  - `getCell({ colId })` - returns one data cell **locator** by column id.
+  - `getSelectionControl()` - returns the selection control (`hasSelecting`), not rendered for rows that are not selectable:
+    - If `selectionKind = 'single'` - returns radio button **component** (`RadioButtonComponent`).
+    - If `selectionKind = 'multiple'` - returns checkbox **component** (`CheckboxComponent`).
+  - `getActionButton({ id })` - returns a row action button **component** (`ButtonComponent`) by action id. With up to two visible actions every action is a button; with more, only the first one is.
+  - `getActionsMenu()` - returns the row actions **component** (`DropDownMenuComponent`), rendered with more than two visible actions. Its `getActionButton({ id })` returns the menu actions by action id.
+- `getResponsiveList()` - returns the narrow screen list **component** (`AppendableListComponent`). Only for `layout = 'list'`. Its items are reached by index, `getItem({ n })`. _Async_.
+- `getEmptyState()` - returns the empty state **component** (`EmptyStateComponent`), shown when there are no items.
+- `getSkeleton()` - returns the loading skeleton **locator**, shown instead of the table while `loading`.
+- `getItemsCount()` - returns the items count **locator** in the status bar.
+- `getFirstPageButton()` - returns the first page button **component** (`ButtonComponent`) (`hasPaging`). _Async_.
+- `getPreviousPageButton()` - returns the previous page button **component** (`ButtonComponent`) (`hasPaging`). _Async_.
+- `getNextPageButton()` - returns the next page button **component** (`ButtonComponent`) (`hasPaging`). _Async_.
+- `getItemsPerPageMenu()` - returns the items per page **component** (`DropDownMenuComponent`) (`hasPaging`, `showItemsCountSelector`). Its toggler shows the current page size. _Async_.
+- `getItemsPerPageOption({ count })` - returns the items per page option button **component** (`ButtonComponent`) in the open menu, for `count` 10, 20, 30, 40 or 50. _Async_.
 
 ---
 
@@ -868,6 +919,7 @@ Use `ToolbarComponent` for LX toolbars.
 - `getRoot()` - returns the toolbar component root **locator**.
 - `getButton(id)` - returns the button **component** (`ButtonComponent`).
 - `getToggle(id)` - returns the toggle **component** (`ToggleComponent`).
+- `getSelectAllButton()` - returns the select all button **component** (`ButtonComponent`), rendered with `hasSelectAll`. Its icon and label switch between select all and clear selection. _Async_.
 - `getSearchWrapper()` - returns search **wrapper** for the current toolbar search mode. _Async_.
   - `getRoot()` - returns the search wrapper root **locator**.
   - `getInput()` - returns the search field **component** (`AutoCompleteComponent`).
