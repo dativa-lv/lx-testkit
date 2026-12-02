@@ -18,6 +18,7 @@ export { EmptyValueComponent } from './EmptyValueComponent.js';
 export { ExpanderComponent } from './ExpanderComponent.js';
 export { FormComponent } from './FormComponent.js';
 export { FileUploaderComponent } from './FileUploaderComponent.js';
+export { FiltersComponent } from './FiltersComponent.js';
 export { IconComponent } from './IconComponent.js';
 export { InfoBoxComponent } from './InfoBoxComponent.js';
 export { InfoWrapperComponent } from './InfoWrapperComponent.js';

@@ -20,6 +20,7 @@ Components covered by the test utils:
 - `EmptyValueComponent`
 - `ExpanderComponent`
 - `FileUploaderComponent`
+- `FiltersComponent`
 - `FormComponent`
 - `IconComponent`
 - `InfoBoxComponent`
@@ -461,6 +462,29 @@ page level through the component id.
 - `getDetailsModal()` - returns the file details modal **wrapper**. _Async_.
   - `getRoot()` - returns the modal root **locator**.
   - `getCloseButton()` - returns the modal close button **component** (`ButtonComponent`).
+
+---
+
+### `FiltersComponent`
+
+Use `FiltersComponent` for LX filters. It extends `ExpanderComponent`, so the expander getters
+(`getHeader()`, `getBody()`, `getLabel()`, `getDescription()`, `getChevronIcon()`, `getBadge()`)
+work the same way.
+
+**Component selector (data-component):** `lx-expander` (the expander rendered by `LxFilters`, which has the filter's id)
+
+**Available methods:**
+
+- `getRoot()` - returns the filter expander root **locator**.
+- `getWrapper()` - returns the `lx-filter-wrapper` element **locator**, which also holds the shortlist.
+- `getForm()` - returns the filter form **component** (`FormComponent`) inside the expanded body.
+- `getShortlist()` - returns the shortlist wrapper **locator**, shown while the filter is collapsed.
+- `getShortlistForm()` - returns the shortlist form **component** (`FormComponent`).
+- `getSearchButton()` - returns the search button **component** (`ButtonComponent`) in the body.
+- `getClearButton()` - returns the clear button **component** (`ButtonComponent`) in the body.
+- `getShortlistResetButton()` - returns the reset button **component** (`ButtonComponent`) in the header, shown with `hasShortlistReset`.
+- `getFastFilterButton()` - returns the single fast filter button **component** (`ButtonComponent`).
+- `getFastFilterMenuButton()` - returns the fast filters menu button **component** (`ButtonComponent`), shown with several fast filters or `enableFilterEditing`.
 
 ---
 
