@@ -506,7 +506,14 @@ unless set, so give rows an `id` to look them up by id; otherwise look them up b
 - `getPostHeader()` - returns the post-header **locator** (`postHeader` slot).
 - `getPreHeaderInfo()` - returns the pre-header info **component** (`InfoWrapperComponent`). Only with the `preHeaderInfo` slot and `showPreHeaderInfo`.
 - `getPostHeaderInfo()` - returns the post-header info **component** (`InfoWrapperComponent`). Only with the `postHeaderInfo` slot and `showPostHeaderInfo`.
+- `getHeaderOverflowInfo()` - returns the header overflow info **component** (`InfoWrapperComponent`). Only with the `preHeader` or `postHeader` slot. Shown on narrow viewports, where the header slots move into its panel.
+- `getHeaderAdditionalButton()` - returns the button **component** (`ButtonComponent`) in the `headerAdditional` slot.
+- `getHeaderActionsButton()` - returns the header actions menu button **component** (`ButtonComponent`). Rendered for more than one action with `kind = 'additional'` (or one, with a `default` index), shown on wide viewports.
+- `getHeaderMenuButton()` - returns the header menu button **component** (`ButtonComponent`) that replaces the header actions button on narrow viewports.
 - `getFooter()` - returns the footer **locator**. Not rendered for `showFooter = false` or `kind = 'stripped'`.
+- `getFooterButtonSet()` - returns the **locator** of the footer group that holds the primary and secondary actions.
+- `getFooterSlot()` - returns the footer slot **locator** (`footer` slot).
+- `getFooterOverflowButton()` - returns the footer overflow menu button **component** (`ButtonComponent`). Rendered for more than one secondary or tertiary action, shown on narrow viewports, where those actions move into its menu.
 - `getAction(actionId)` - returns the action button **component** (`ButtonComponent`) from `actionDefinitions`.
 - `getFooterActions()` - returns a **locator** matching every action button in the footer (from `actionDefinitions`, including the wizard step buttons). The overflow menu button and buttons in the `footer` slot are not included. On narrow viewports some actions move to the overflow menu, and their footer buttons are hidden but still matched.
 - `getRows()` - returns a **locator** matching every row in the form.
@@ -768,6 +775,9 @@ Use `RowComponent` for LX form rows.
 - `getRoot()` - returns the row component root **locator** (carries the `lx-row-column-*` and `lx-row-row-*` span classes).
 - `getHeader()` - returns the row header **locator**.
 - `getLabel()` - returns the row label **locator**.
+- `getRequiredText()` - returns the required text **locator** in the label, for `requiredMode = 'required'`.
+- `getRequiredAsterisk()` - returns the required asterisk **locator** in the label, for `requiredMode = 'required-asterisk'`.
+- `getOptionalText()` - returns the optional text **locator** in the label, for `requiredMode = 'optional'`.
 - `getContent()` - returns the row content **locator** (default slot).
 - `getActionButton({ id })` - returns the action button **component** (`ButtonComponent`) by action id, for a single action.
 - `getActionToggle({ id })` - returns the action toggle **component** (`ToggleComponent`) by action id, for a single action with `kind = 'toggle'`.

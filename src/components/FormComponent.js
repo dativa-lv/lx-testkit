@@ -43,8 +43,44 @@ export class FormComponent extends BaseComponent {
     });
   }
 
+  getHeaderOverflowInfo() {
+    return new InfoWrapperComponent({
+      page: this.page,
+      parent: this.getHeader().locator('.responsive-overflow-header'),
+    });
+  }
+
+  getHeaderAdditionalButton() {
+    return new ButtonComponent({
+      parent: this.getHeader().locator('.lx-single-header-button').last(),
+    });
+  }
+
+  getHeaderActionsButton() {
+    return new ButtonComponent({ parent: this.getHeader(), id: `${this.id}-header-actions-button` });
+  }
+
+  getHeaderMenuButton() {
+    return new ButtonComponent({ parent: this.getHeader(), id: `${this.id}-header-menu-button` });
+  }
+
   getFooter() {
     return this.root.locator(':scope > .lx-form-grid-footer');
+  }
+
+  getFooterButtonSet() {
+    return this.getFooter().locator(':scope > .lx-group.lx-buttons');
+  }
+
+  getFooterSlot() {
+    return this.getFooter().locator(':scope > .lx-footer-slot');
+  }
+
+  getFooterOverflowButton() {
+    return new ButtonComponent({
+      parent: this.getFooter(),
+      id: `${this.id}-footer-overflow-button`,
+    });
   }
 
   getAction(actionId) {

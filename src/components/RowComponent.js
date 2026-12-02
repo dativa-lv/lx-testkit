@@ -14,6 +14,18 @@ export class RowComponent extends BaseComponent {
     return this.getHeader().locator('label');
   }
 
+  getRequiredText() {
+    return this.getLabel().locator('.lx-required');
+  }
+
+  getRequiredAsterisk() {
+    return this.getLabel().locator('.lx-required-asterisk');
+  }
+
+  getOptionalText() {
+    return this.getLabel().locator('.lx-optional');
+  }
+
   getContent() {
     return this.root.locator(':scope > :is(.lx-vertical, .lx-horizontal)');
   }
