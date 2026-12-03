@@ -32,6 +32,7 @@ Components covered by the test utils:
 - `MarkdownTextAreaComponent`
 - `ModalComponent`
 - `ModalFormComponent`
+- `NotificationComponent`
 - `NumberInputComponent`
 - `PersonDisplayComponent`
 - `RadioButtonComponent`
@@ -801,6 +802,29 @@ form. A single `additional` action is the form's `getAction(id)`; with more, the
 - `getFooter()` - returns the footer **locator**.
 - `getActionButtons()` - returns a **locator** matching every footer action button.
 - `getActionButton({ id })` - returns a footer action button **component** (`ButtonComponent`) by `actionDefinitions` id. Only the first primary and the first secondary action are rendered. _Async_.
+
+---
+
+### `NotificationComponent`
+
+Use `NotificationComponent` for LX notifications (toasts), the list LX shell renders for the
+`notifications` model.
+
+**Component selector (data-component):** `lx-notification`
+
+LxShell renders the list with the id `lx-shell-notification-list`.
+Closed notifications stay in the DOM until their leave transition ends; the getters skip them.
+
+**Available methods:**
+
+- `getRoot()` - returns the notification list root **locator**.
+- `getNotifications({ type, text })` - returns a **locator** matching every notification, optionally narrowed by `type` (`info`, `success`, `warning` or `error`) and by `text` in the title or subtitle.
+- `getNotification({ id, type, text, n })` - returns one notification **wrapper** by id (the notification object `uid`), or by `type` and `text` as in `getNotifications()`, with `n` picking one of the matches by zero-based position, oldest first.
+  - `getRoot()` - returns the notification root **locator** (carries `role="alert"` for warnings and errors, `role="status"` otherwise). Clicking it closes the notification.
+  - `getIcon()` - returns the type icon **component** (`IconComponent`).
+  - `getTitle()` - returns the title **locator**.
+  - `getSubtitle()` - returns the subtitle **locator**.
+  - `getCloseIcon()` - returns the close icon **component** (`IconComponent`). It is decorative, the whole notification is the close target.
 
 ---
 

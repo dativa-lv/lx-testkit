@@ -29,6 +29,7 @@ export { LoaderComponent } from './LoaderComponent.js';
 export { MarkdownTextAreaComponent } from './MarkdownTextAreaComponent.js';
 export { ModalComponent } from './ModalComponent.js';
 export { ModalFormComponent } from './ModalFormComponent.js';
+export { NotificationComponent } from './NotificationComponent.js';
 export { NumberInputComponent } from './NumberInputComponent.js';
 export { PersonDisplayComponent } from './PersonDisplayComponent.js';
 export { RadioButtonComponent } from './RadioButtonComponent.js';
