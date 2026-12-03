@@ -79,6 +79,16 @@ Use `AutoCompleteComponent` for LX auto completes.
 - `getReadOnlyData()` - returns the read-only data **locator**. _Async_.
 - `getClearButton()` - returns the clear button **component** (`ButtonComponent`).
 - `getPopper()` - returns the popper **locator**.
+- `getPanel()` - returns the open listbox **locator** (`role="listbox"`) inside `#poppers`.
+- `getItems()` - returns a **locator** matching every value option in the panel, without the select all and "search for" options.
+- `getItem({ id, name, n })` - returns one option **wrapper** by value id, exact label text or zero-based index:
+  - `getRoot()` - returns the option root **locator** (carries `aria-selected`).
+  - `getLabel()` - returns the visible option label **locator**.
+  - `getCheckbox()` - returns the checkbox **component** (`CheckboxComponent`). Only for `selectionKind = 'multiple'`.
+  - `getCheckmarkIcon()` - returns the selected checkmark icon **component** (`IconComponent`). Only for `selectionKind = 'single'`.
+- `getSelectAll()` - returns the select all option **locator** (`hasSelectAll`). Only for `selectionKind = 'multiple'`.
+- `getSearchFor()` - returns the "search for" option **locator**, shown while a query is typed. Picking it confirms the query as a search. Only for `kind = 'search'` (`mode = 'new'`).
+- `getEmptyState()` - returns the empty list state **locator**, shown when the query matches no options. Not shown for `kind = 'search'` (`mode = 'new'`), which offers the "search for" option instead.
 
 ---
 
