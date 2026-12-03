@@ -1,5 +1,6 @@
 import { BaseComponent } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
+import { EmptyStateComponent } from './EmptyStateComponent.js';
 import { ToolbarComponent } from './ToolbarComponent.js';
 import { FileUploaderItem } from './helpers/FileUploaderItem.js';
 
@@ -70,7 +71,7 @@ export class FileUploaderComponent extends BaseComponent {
   }
 
   getEmptyState() {
-    return this.getItemsWrapper().locator('.lx-empty-state-data');
+    return new EmptyStateComponent({ parent: this.getItemsWrapper() });
   }
 
   getInvalidationMessage() {

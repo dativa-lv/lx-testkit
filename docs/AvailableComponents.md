@@ -496,7 +496,7 @@ page level through the component id.
   - `getDownloadButton()` - returns the download trigger **locator** (with `hasDownloadButton`).
   - `getInvalidationMessage()` - returns the item invalidation message **locator**.
 - `getToolbar()` - returns the list toolbar **component** (`ToolbarComponent`), which holds the search when `hasSearch` is on.
-- `getEmptyState()` - returns the empty list state **locator**.
+- `getEmptyState()` - returns the empty state **component** (`EmptyStateComponent`), shown for an empty list or when a search finds nothing.
 - `getInvalidationMessage()` - returns the invalidation message **locator**.
 - `getDetailsModal()` - returns the file details modal **wrapper**. _Async_.
   - `getRoot()` - returns the modal root **locator**.

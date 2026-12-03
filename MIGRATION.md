@@ -7,6 +7,32 @@ releases.
 Testkit versions track [LX/UI](https://github.com/dativa-lv/lx-ui) releases, because the locators
 follow LX/UI's markup. Upgrade both together.
 
+## 2.3.15 → 2.3.16
+
+### Breaking changes
+
+#### `FileUploaderComponent`
+
+**Method changes**
+
+- `getEmptyState()` — returns `EmptyStateComponent` instead of a locator. Use its `getRoot()` for the
+  empty state element, and `getLabel()`, `getDescription()` or `getIcon()` for its parts.
+
+**Before:**
+
+```js
+const fileUploader = new FileUploaderComponent({ page, id: 'attachments' });
+await expect(fileUploader.getEmptyState()).toBeVisible();
+```
+
+**After:**
+
+```js
+const fileUploader = new FileUploaderComponent({ page, id: 'attachments' });
+await expect(fileUploader.getEmptyState().getRoot()).toBeVisible();
+await expect(fileUploader.getEmptyState().getLabel()).toHaveText('No files added');
+```
+
 ## 2.3.7 → 2.3.9
 
 ### Breaking changes
