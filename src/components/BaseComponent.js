@@ -1,6 +1,12 @@
 export class BaseComponent {
   // Subclasses declare their data-component as `static component = 'lx-…'`
-  constructor({ page = null, parent = null, id = null, directChild = false } = {}) {
+  constructor({
+    page = null,
+    parent = null,
+    id = null,
+    directChild = false,
+    visibleOnly = false,
+  } = {}) {
     const { component } = new.target;
 
     if (!component) {
@@ -25,11 +31,15 @@ export class BaseComponent {
     const escapedId = id ? (globalThis.CSS?.escape?.(id) ?? id) : id;
     const idSelector = id ? `[data-id="${escapedId}"], [id="${escapedId}"]` : '';
 
-    this.page = page;
-    this.id = id;
-    this.root = parent
+    const root = parent
       ? parent.locator(id ? `${componentSelector}:is(${idSelector})` : componentSelector)
       : page.locator(`${componentSelector}:is(${idSelector})`);
+
+    this.page = page;
+    this.id = id;
+    // `visibleOnly` matches only visible elements, for components rendered in several variants of
+    // which CSS shows one, depending on the viewport width
+    this.root = visibleOnly ? root.filter({ visible: true }) : root;
   }
 
   getId() {

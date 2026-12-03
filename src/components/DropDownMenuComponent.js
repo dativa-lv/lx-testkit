@@ -14,8 +14,16 @@ export class DropDownMenuComponent extends BaseComponent {
     return new DropDownMenuComponent({ parent, id, directChild });
   }
 
+  // The element to click and focus; carries `aria-expanded`
   getToggler() {
     return this.root.locator('.lx-dropdown-toggler').first();
+  }
+
+  // The button in the toggler: the `mainButton`, or the one in the default slot. It holds the
+  // label, icon and disabled state. Some menus render one button per viewport width and show one
+  // of them, so only the visible one is matched.
+  getTogglerButton() {
+    return new ButtonComponent({ parent: this.getToggler(), directChild: true, visibleOnly: true });
   }
 
   #panelId() {

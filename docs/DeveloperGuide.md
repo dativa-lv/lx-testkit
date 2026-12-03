@@ -123,7 +123,7 @@ getInput() {
 Every wrapper takes the same options, handled by `BaseComponent`:
 
 ```js
-new MyComponent({ page, parent, id, directChild });
+new MyComponent({ page, parent, id, directChild, visibleOnly });
 ```
 
 Support all these forms:
@@ -138,6 +138,13 @@ only a direct child of `parent`:
 
 ```js
 new IconComponent({ parent: this.data, directChild: true });
+```
+
+When a component renders several variants of the same child and CSS shows one of them depending on
+the viewport width, pass `visibleOnly: true` to match only the visible one:
+
+```js
+new ButtonComponent({ parent: this.getToggler(), directChild: true, visibleOnly: true });
 ```
 
 Do not add extra constructor requirements unless they are truly necessary.

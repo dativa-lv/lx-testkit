@@ -14,6 +14,7 @@ Components covered by the test utils:
 - `DataGridComponent`
 - `DateTimePickerComponent`
 - `DateTimeRangeComponent`
+- `DialogComponent`
 - `DropDownMenuComponent`
 - `DurationInputComponent`
 - `EmptyStateComponent`
@@ -28,6 +29,8 @@ Components covered by the test utils:
 - `ListComponent`
 - `LoaderComponent`
 - `MarkdownTextAreaComponent`
+- `ModalComponent`
+- `ModalFormComponent`
 - `NumberInputComponent`
 - `PersonDisplayComponent`
 - `RadioButtonComponent`
@@ -343,6 +346,31 @@ Use `DateTimeRangeComponent` for LX date time range pickers.
 
 ---
 
+### `DialogComponent`
+
+Use `DialogComponent` for LX dialogs (`LxDialog`), including the confirmation dialog of
+`LxConfirmButton`, whose id is `<button id>-dialog`.
+
+**Component selector (data-component):** `lx-dialog`
+
+The dialog is rendered in `#modals` only while it is open, so look it up from the page by id. With
+`kind = 'warning'` or `kind = 'error'` the root has `role="alertdialog"`, otherwise `role="dialog"`.
+
+**Available methods:**
+
+- `getRoot()` - returns the dialog component root **locator**.
+- `getComponentId()` - returns the component id, read from `id` when the wrapper was created without one. _Async_.
+- `getHeader()` - returns the header **locator** (holds the illustration, the label and the close button).
+- `getIllustration()` - returns the illustration wrapper **locator** (follows `kind`, or `pictogram` for `kind = 'custom'`).
+- `getLabel()` - returns the label **locator**, rendered with `label`.
+- `getCloseButton()` - returns the close button **component** (`ButtonComponent`), not rendered with `disableClosing`. _Async_.
+- `getDescription()` - returns the description **locator**, rendered with `description`. _Async_.
+- `getFooter()` - returns the footer **locator**.
+- `getActionButtons()` - returns a **locator** matching every footer action button.
+- `getActionButton({ id })` - returns a footer action button **component** (`ButtonComponent`) by `actionDefinitions` id. Only the first primary and the first secondary action are rendered. _Async_.
+
+---
+
 ### `DropDownMenuComponent`
 
 Use `DropDownMenuComponent` for LX drop down menus.
@@ -355,7 +383,8 @@ look it up at page level through the component id (`id` is required for them).
 **Available methods:**
 
 - `getRoot()` - returns the drop down menu component root **locator**.
-- `getToggler()` - returns the toggler **locator** (`role="button"`, carries `aria-expanded`).
+- `getToggler()` - returns the toggler **locator** (`role="button"`, carries `aria-expanded`). Click and focus the menu through it.
+- `getTogglerButton()` - returns the button **component** (`ButtonComponent`) in the toggler, which holds its label, icon and disabled state.
 - `getPanel()` - returns the open panel **locator** (`role="menu"`) inside `#poppers`.
 - `getPopper()` - returns the popper container **locator** that positions the panel.
 - `getActionButtons()` - returns a **locator** matching every action button in the panel.
@@ -517,9 +546,8 @@ unless set, so give rows an `id` to look them up by id; otherwise look them up b
 - `getPreHeaderInfo()` - returns the pre-header info **component** (`InfoWrapperComponent`). Only with the `preHeaderInfo` slot and `showPreHeaderInfo`.
 - `getPostHeaderInfo()` - returns the post-header info **component** (`InfoWrapperComponent`). Only with the `postHeaderInfo` slot and `showPostHeaderInfo`.
 - `getHeaderOverflowInfo()` - returns the header overflow info **component** (`InfoWrapperComponent`). Only with the `preHeader` or `postHeader` slot. Shown on narrow viewports, where the header slots move into its panel.
-- `getHeaderAdditionalButton()` - returns the button **component** (`ButtonComponent`) in the `headerAdditional` slot.
-- `getHeaderActionsButton()` - returns the header actions menu button **component** (`ButtonComponent`). Rendered for more than one action with `kind = 'additional'` (or one, with a `default` index), shown on wide viewports.
-- `getHeaderMenuButton()` - returns the header menu button **component** (`ButtonComponent`) that replaces the header actions button on narrow viewports.
+- `getHeaderAdditionalSlot()` - returns the `headerAdditional` slot **locator**, which holds whatever the app puts there. Unrelated to the `additional` actions, see `getAction(actionId)` and `getHeaderActionsMenu()`.
+- `getHeaderActionsMenu()` - returns the header actions **component** (`DropDownMenuComponent`). Rendered for more than one action with `kind = 'additional'` (or one, with a `default` index). Its panel holds the `additional` actions, `getActionButton({ id: '<form id>-action-<action id>' })`.
 - `getFooter()` - returns the footer **locator**. Not rendered for `showFooter = false` or `kind = 'stripped'`.
 - `getFooterButtonSet()` - returns the **locator** of the footer group that holds the primary and secondary actions.
 - `getFooterSlot()` - returns the footer slot **locator** (`footer` slot).
@@ -694,6 +722,53 @@ Use `MarkdownTextAreaComponent` for LX markdown text areas.
 - `getColorPickerButton()` - returns the color picker toolbar button **component** (`ButtonComponent`).
 - `getPlaceholderPickerButton()` - returns the placeholder picker toolbar button **component** (`ButtonComponent`).
 - `getReadOnlyData()` - returns the read-only rich text **locator**. _Async_.
+
+---
+
+### `ModalComponent`
+
+Use `ModalComponent` for LX modals (`LxModal`), both `kind = 'default'` and `kind = 'native'`.
+
+**Component selector (data-component):** `lx-modal`
+
+The modal is rendered in `#modals` only while it is open, so look it up from the page by id.
+
+**Available methods:**
+
+- `getRoot()` - returns the modal component root **locator**.
+- `getComponentId()` - returns the component id, read from `id` when the wrapper was created without one. _Async_.
+- `getHeader()` - returns the header **locator** (holds the label and the close button).
+- `getLabel()` - returns the label **locator**.
+- `getCloseButton()` - returns the close button **component** (`ButtonComponent`), not rendered with `disableClosing`. _Async_.
+- `getBody()` - returns the content **locator** (holds the default slot).
+- `getFooter()` - returns the footer **locator**.
+- `getActionButtons()` - returns a **locator** matching every footer action button.
+- `getActionButton({ id })` - returns a footer action button **component** (`ButtonComponent`) by `actionDefinitions` id. Only the first primary and the first secondary action are rendered. _Async_.
+
+---
+
+### `ModalFormComponent`
+
+Use `ModalFormComponent` for LX modal forms (`LxModalForm`).
+
+**Component selector (data-component):** `lx-modal-form`
+
+The modal is rendered in `#modals` only while it is open, so look it up from the page by id. Its
+content is an `LxForm` with the id `<modal id>-form`, reached with `getForm()`: the label and the
+close button are in the form header, and the `additional` actions, rows and sections belong to the
+form. A single `additional` action is the form's `getAction(id)`; with more, they are in the form's
+`getHeaderActionsMenu()`.
+
+**Available methods:**
+
+- `getRoot()` - returns the modal form component root **locator**.
+- `getComponentId()` - returns the component id, read from `id` when the wrapper was created without one. _Async_.
+- `getForm()` - returns the inner form **component** (`FormComponent`), for the `additional` actions, rows, sections and index of the content. _Async_.
+- `getLabel()` - returns the label **locator** in the form header, which holds the `header` slot when it is used. _Async_.
+- `getCloseButton()` - returns the close button **component** (`ButtonComponent`), not rendered with `disableClosing`. _Async_.
+- `getFooter()` - returns the footer **locator**.
+- `getActionButtons()` - returns a **locator** matching every footer action button.
+- `getActionButton({ id })` - returns a footer action button **component** (`ButtonComponent`) by `actionDefinitions` id. Only the first primary and the first secondary action are rendered. _Async_.
 
 ---
 

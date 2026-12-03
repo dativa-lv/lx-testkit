@@ -50,18 +50,20 @@ export class FormComponent extends BaseComponent {
     });
   }
 
-  getHeaderAdditionalButton() {
-    return new ButtonComponent({
-      parent: this.getHeader().locator('.lx-single-header-button').last(),
+  // The `headerAdditional` slot, unrelated to the `additional` actions. It holds whatever the app
+  // puts there, e.g. the close button of LxModalForm.
+  getHeaderAdditionalSlot() {
+    return this.getHeader().locator(':scope > [data-container="form-header-additional-slot"]');
+  }
+
+  // Rendered with two or more `additional` actions, or one with a `default` index. Its toggler
+  // shows a different button on narrow viewports. The panel holds the `additional` actions,
+  // `${formId}-action-${actionId}`, and with a `default` index also the table of contents.
+  getHeaderActionsMenu() {
+    return new DropDownMenuComponent({
+      parent: this.getHeader(),
+      id: `${this.id}-header-actions-menu`,
     });
-  }
-
-  getHeaderActionsButton() {
-    return new ButtonComponent({ parent: this.getHeader(), id: `${this.id}-header-actions-button` });
-  }
-
-  getHeaderMenuButton() {
-    return new ButtonComponent({ parent: this.getHeader(), id: `${this.id}-header-menu-button` });
   }
 
   getFooter() {
