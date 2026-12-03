@@ -11,6 +11,7 @@ Components covered by the test utils:
 - `ChatComponent`
 - `CheckboxComponent`
 - `ContentSwitcherComponent`
+- `DataBlockComponent`
 - `DataGridComponent`
 - `DateTimePickerComponent`
 - `DateTimeRangeComponent`
@@ -57,12 +58,14 @@ Use `AppendableListComponent` for LX appendable lists.
 **Available methods:**
 
 - `getRoot()` - returns the appendable list component root **locator**.
-- `getItem({ id, n })` - returns one list item **wrapper** by item id or zero-based index. _Async_.
+- `getItemsWrapper()` - returns the items wrapper **locator** (the element with `role="list"`).
+- `getItems()` - returns a **locator** matching every rendered list item.
+- `getItem({ id, n })` - returns one list item **wrapper** by item id (the `idAttribute` value) or zero-based index. With virtualization, the item must be rendered. _Async_.
   - `getRoot()` - returns the appendable list item root **locator**.
-  - `getContainer()` - returns the item content container **locator**.
-- `getItemsWrapper()` - returns the list items **wrapper** for the current mode (expandable or not). _Async_.
-  - `getRoot()` - returns the appendable list items wrapper root **locator**.
-  - `getItem({ id, n })` - see `getItem({ id, n })` above (except this is _not async_).
+  - `getContent()` - returns the item content **component**:
+    - If `expandable` - returns data block **component** (`DataBlockComponent`), which holds the header, the actions and, in its body, the item form. Use its getters for those.
+    - Otherwise - returns form **component** (`FormComponent`), which holds the `customItem` slot rows.
+  - `getRemoveButton()` - returns the remove button **component** (`ButtonComponent`), not rendered while `readOnly` or for items hidden by `removeVisibleByAttribute` (or, without `expandable`, by `hideRemoveAttribute`). With `expandable` and other actions, the remove action is in the data block actions menu instead (action id `appendableListDelete`).
 - `getToolbar()` - returns the appendable list toolbar **component** (`ToolbarComponent`).
 
 ---
@@ -248,6 +251,35 @@ Use `ContentSwitcherComponent` for LX content switchers.
 
 ---
 
+### `DataBlockComponent`
+
+Use `DataBlockComponent` for LX data blocks.
+
+**Component selector (data-component):** `lx-data-block`
+
+Inner parts are looked up through direct children, so data blocks nested in the content of another
+data block are not matched.
+
+**Available methods:**
+
+- `getRoot()` - returns the data block component root **locator** (carries `lx-data-block-expanded`, `lx-data-block-selected`, `lx-data-block-invalid`, `lx-data-block-disabled` and `lx-data-block-busy`).
+- `getComponentId()` - returns the component id, read from `id` when the wrapper was created without one. _Async_.
+- `getHeader()` - returns the header **locator**, which toggles the block with `expandable` (carries `aria-expanded`). With the `customHeader` slot it holds the slot content instead of the parts below.
+- `getName()` - returns the name **locator**.
+- `getDescription()` - returns the description **locator**.
+- `getIcon()` - returns the icon **component** (`IconComponent`), not rendered while `busy` or with `hasSelecting`.
+- `getLoader()` - returns the loader **component** (`LoaderComponent`), shown instead of the icon while `busy`.
+- `getIndicationIcon()` - returns the indication icon **component** (`IconComponent`): the chevron with `expandable`, or the invalid icon while `invalid`, which carries the invalidation message as its title.
+- `getSelectionControl()` - returns the selection control (`hasSelecting`), not rendered when the block is not `selectable`. _Async_:
+  - If `selectionKind = 'single'` - returns radio button **component** (`RadioButtonComponent`).
+  - If `selectionKind = 'multiple'` - returns checkbox **component** (`CheckboxComponent`).
+- `getActionButton({ id })` - returns the action button **component** (`ButtonComponent`) by action id, rendered with exactly one action.
+- `getActionsMenu()` - returns the actions **component** (`DropDownMenuComponent`), rendered with two or more actions. Its `getActionButton({ id })` returns the menu actions by action id. _Async_.
+- `getBody()` - returns the content **locator** (default slot), shown while expanded.
+- `getFooter()` - returns the footer **locator** (`toolbar` slot) inside the body.
+
+---
+
 ### `DataGridComponent`
 
 Use `DataGridComponent` for LX data grids.
@@ -258,8 +290,8 @@ Rows are looked up by the row id (the item `idAttribute` value) inside their own
 on one page with the same row ids do not collide. With virtualization, only the rows around the
 scrolled area are rendered; scroll the table to bring a row into the DOM.
 
-At `max-width: 800px` the grid shows its rows as an appendable list instead of the table
-(`state.layout = 'list'`). Use `getResponsiveList()` there, row getters work in the table layout.
+At `max-width: 800px` the grid shows its rows as an appendable list of collapsed data blocks
+instead of the table (`state.layout = 'list'`). The row getters work the same in both layouts.
 
 **Available methods:**
 
@@ -275,18 +307,18 @@ At `max-width: 800px` the grid shows its rows as an appendable list instead of t
 - `getColumnHeaders()` - returns a **locator** matching every column header.
 - `getColumnHeader({ id })` - returns one column header **locator** by column id (carries `aria-sort`).
 - `getSortButton({ id })` - returns the sort button **locator** of one column header (`hasSorting`).
-- `getRows()` - returns a **locator** matching every rendered row.
-- `getRow({ id, n })` - returns one row **wrapper** by row id or zero-based position in the grid's current order (after sorting). With virtualization, the row at that position must be rendered. Not available for `layout = 'list'`, use `getResponsiveList()`. _Async_.
+- `getRows()` - returns a **locator** matching every rendered row of the current layout. _Async_.
+- `getRow({ id, n })` - returns one row **wrapper** by row id or zero-based position in the grid's current order (after sorting). With virtualization, the row at that position must be rendered. _Async_.
   - `getId()` - returns the row id.
-  - `getRoot()` - returns the row root **locator** (carries `lx-selected` and `lx-category-*`).
-  - `getCells()` - returns a **locator** matching every data cell, without the selection and action cells.
+  - `getRoot()` - returns the row root **locator** (in the table layout, carries `lx-selected` and `lx-category-*`).
+  - `getCells()` - returns a **locator** matching every data cell, without the selection and action cells. In the list layout, the cells are the row values without their labels, with the icon columns last; not matched with the `customResponsiveItem` slot.
   - `getCell({ colId })` - returns one data cell **locator** by column id.
   - `getSelectionControl()` - returns the selection control (`hasSelecting`), not rendered for rows that are not selectable:
     - If `selectionKind = 'single'` - returns radio button **component** (`RadioButtonComponent`).
     - If `selectionKind = 'multiple'` - returns checkbox **component** (`CheckboxComponent`).
-  - `getActionButton({ id })` - returns a row action button **component** (`ButtonComponent`) by action id. With up to two visible actions every action is a button; with more, only the first one is.
-  - `getActionsMenu()` - returns the row actions **component** (`DropDownMenuComponent`), rendered with more than two visible actions. Its `getActionButton({ id })` returns the menu actions by action id.
-- `getResponsiveList()` - returns the narrow screen list **component** (`AppendableListComponent`). Only for `layout = 'list'`. Its items are reached by index, `getItem({ n })`. _Async_.
+  - `getActionButton({ id })` - returns a row action button **component** (`ButtonComponent`) by action id. In the table layout, with up to two visible actions every action is a button; with more, only the first one is. In the list layout, only a single visible action is a button.
+  - `getActionsMenu()` - returns the row actions **component** (`DropDownMenuComponent`), rendered when not every visible action is a button. Its `getActionButton({ id })` returns the menu actions by action id. _Async_.
+  - `getHeader()` - returns the row header **locator**, which expands the row (carries `aria-expanded`); rows are collapsed by default. Only for `layout = 'list'`.
 - `getEmptyState()` - returns the empty state **component** (`EmptyStateComponent`), shown when there are no items.
 - `getSkeleton()` - returns the loading skeleton **locator**, shown instead of the table while `loading`.
 - `getItemsCount()` - returns the items count **locator** in the status bar.

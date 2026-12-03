@@ -6,8 +6,8 @@ import { LoaderComponent } from '../LoaderComponent.js';
 import { RadioButtonComponent } from '../RadioButtonComponent.js';
 
 export class ListItem {
-  constructor({ parentRoot, kind, hasSelecting, selectionKind, id }) {
-    if (id == null) {
+  constructor({ parentRoot, kind, hasSelecting, selectionKind, id = null }) {
+    if (id === null) {
       throw new Error('ListItem requires id');
     }
 

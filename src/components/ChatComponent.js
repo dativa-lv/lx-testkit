@@ -19,7 +19,7 @@ export class ChatComponent extends BaseComponent {
   }
 
   async getMessage({ id = null, n = null } = {}) {
-    if (id == null && typeof n !== 'number') {
+    if (id === null && typeof n !== 'number') {
       throw new Error('ChatMessage requires id or n');
     }
 

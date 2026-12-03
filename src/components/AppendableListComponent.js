@@ -1,15 +1,18 @@
 import { BaseComponent } from './BaseComponent.js';
 import { ToolbarComponent } from './ToolbarComponent.js';
-import { AppendableListItemsWrapper } from './helpers/AppendableListItemsWrapper.js';
 import { AppendableListItem } from './helpers/AppendableListItem.js';
 
 export class AppendableListComponent extends BaseComponent {
   static component = 'lx-appendable-list';
 
-  async getItemsWrapper() {
-    const { expandable } = await this.getState();
+  // The element with `role="list"` that holds the items
+  getItemsWrapper() {
+    return this.root.locator(':scope > .lx-appendable-list');
+  }
 
-    return new AppendableListItemsWrapper({ parentRoot: this.root, expandable });
+  // Rendered items only: with virtualization, items outside the scrolled area are not in the DOM
+  getItems() {
+    return this.getItemsWrapper().locator(':scope > .lx-appendable-list-item');
   }
 
   async getItem({ id = null, n = null } = {}) {

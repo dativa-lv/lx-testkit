@@ -4,8 +4,8 @@ import { ListItem } from './ListItem.js';
 
 // One `groupDefinitions` entry, rendered as an expander that holds the group items
 export class ListGroup {
-  constructor({ parentRoot, listId, kind, hasSelecting, selectionKind, id }) {
-    if (id == null) {
+  constructor({ parentRoot, listId, kind, hasSelecting, selectionKind, id = null }) {
+    if (id === null) {
       throw new Error('ListGroup requires id');
     }
 
@@ -44,7 +44,7 @@ export class ListGroup {
   }
 
   async getItem({ id = null, n = null } = {}) {
-    if (id == null && typeof n !== 'number') {
+    if (id === null && typeof n !== 'number') {
       throw new Error('ListGroup.getItem requires id or n');
     }
 

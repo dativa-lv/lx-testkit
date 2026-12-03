@@ -2,21 +2,17 @@ import { ButtonComponent } from '../ButtonComponent.js';
 import { CheckboxComponent } from '../CheckboxComponent.js';
 import { DropDownMenuComponent } from '../DropDownMenuComponent.js';
 import { RadioButtonComponent } from '../RadioButtonComponent.js';
+import { AppendableListItem } from './AppendableListItem.js';
 
-// One row of the table layout. Row element ids (`row-<rowId>`) are not unique across grids, so the
-// row is always looked up inside its own grid.
-export class DataGridRow {
-  constructor({ parentRoot, gridId, hasSelecting, selectionKind, id }) {
-    if (id == null) {
-      throw new Error('DataGridRow requires id');
-    }
-
-    this.parentRoot = parentRoot;
+// One grid row, in either layout. Row ids are not unique across grids, so the row is always looked
+// up inside its own grid.
+class DataGridRow {
+  constructor({ root, gridId, hasSelecting, selectionKind, id }) {
+    this.root = root;
     this.gridId = gridId;
     this.hasSelecting = hasSelecting;
     this.selectionKind = selectionKind;
     this.id = `${id}`;
-    this.root = parentRoot.locator(`.lx-grid-content > [role="row"][id="row-${this.id}"]`);
   }
 
   getId() {
@@ -27,6 +23,34 @@ export class DataGridRow {
     return this.root;
   }
 
+  // Not rendered for rows that are not selectable (`selectableAttribute`)
+  getSelectionControl() {
+    if (!this.hasSelecting) {
+      throw new Error('Selection control is not available for hasSelecting: false');
+    }
+
+    const id = `select-${this.gridId}-${this.id}`;
+
+    switch (this.selectionKind) {
+      case 'single':
+        return new RadioButtonComponent({ parent: this.root, id });
+      case 'multiple':
+        return new CheckboxComponent({ parent: this.root, id });
+      default:
+        throw new Error(`Unknown selectionKind: ${this.selectionKind}`);
+    }
+  }
+}
+
+// A row of the table, shown on wide screens
+export class DataGridTableRow extends DataGridRow {
+  constructor({ gridRoot, ...rest }) {
+    super({
+      ...rest,
+      root: gridRoot.locator(`.lx-grid-content > [role="row"][id="row-${rest.id}"]`),
+    });
+  }
+
   getCells() {
     return this.root.locator(':scope > [role="cell"][data-col-id]');
   }
@@ -35,35 +59,67 @@ export class DataGridRow {
     return this.root.locator(`:scope > [role="cell"][data-col-id="${colId}"]`);
   }
 
-  // Not rendered for rows that are not selectable (`selectableAttribute`)
-  getSelectionControl() {
-    if (!this.hasSelecting) {
-      throw new Error('Selection control is not available for hasSelecting: false');
-    }
-
-    const parent = this.root.locator(':scope > .lx-cell-selector');
-    const id = `select-${this.gridId}-${this.id}`;
-
-    switch (this.selectionKind) {
-      case 'single':
-        return new RadioButtonComponent({ parent, id });
-      case 'multiple':
-        return new CheckboxComponent({ parent, id });
-      default:
-        throw new Error(`Unknown selectionKind: ${this.selectionKind}`);
-    }
-  }
-
   // Up to two visible actions render as buttons; with more, only the first one stays a button and
   // the rest go into the actions menu
   getActionButton({ id }) {
     return new ButtonComponent({ parent: this.root, id: `${this.gridId}-${this.id}-action-${id}` });
   }
 
-  getActionsMenu() {
+  async getActionsMenu() {
     return new DropDownMenuComponent({
       parent: this.root,
       id: `${this.gridId}-${this.id}-actions-menu`,
     });
+  }
+
+  getHeader() {
+    throw new Error('Header is not available for layout: table');
+  }
+}
+
+// An item of the appendable list, shown on narrow screens. Each item is collapsed by default, with
+// the cells as form rows in its content and the icon columns gathered in the last row.
+export class DataGridListRow extends DataGridRow {
+  #dataBlock;
+
+  constructor({ listRoot, ...rest }) {
+    const item = new AppendableListItem({ parentRoot: listRoot, expandable: true, id: rest.id });
+
+    super({ ...rest, root: item.getRoot() });
+    this.#dataBlock = item.getContent();
+  }
+
+  // Cells are the values without their labels, so they read the same as table cells
+  #cells(colId = null) {
+    const col = colId === null ? '[data-col-id]' : `[data-col-id="${colId}"]`;
+
+    return this.#dataBlock
+      .getBody()
+      .locator(
+        `[data-component="lx-row"]${col} > :is(.lx-vertical, .lx-horizontal), ` +
+          `.lx-responsive-grid-icons-row ${col}`
+      );
+  }
+
+  getCells() {
+    return this.#cells();
+  }
+
+  getCell({ colId }) {
+    return this.#cells(colId);
+  }
+
+  // A single visible action renders as a button; with more, every action goes into the actions menu
+  getActionButton({ id }) {
+    return this.#dataBlock.getActionButton({ id });
+  }
+
+  async getActionsMenu() {
+    return this.#dataBlock.getActionsMenu();
+  }
+
+  // Expands the row (carries `aria-expanded`)
+  getHeader() {
+    return this.#dataBlock.getHeader();
   }
 }

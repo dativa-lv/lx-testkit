@@ -5,8 +5,8 @@ import { IconComponent } from '../IconComponent.js';
 
 // One `items` entry, rendered as a bubble in a user group
 export class ChatMessage {
-  constructor({ parentRoot, chatId, id }) {
-    if (id == null) {
+  constructor({ parentRoot, chatId, id = null }) {
+    if (id === null) {
       throw new Error('ChatMessage requires id');
     }
 

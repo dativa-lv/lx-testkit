@@ -33,6 +33,42 @@ await expect(fileUploader.getEmptyState().getRoot()).toBeVisible();
 await expect(fileUploader.getEmptyState().getLabel()).toHaveText('No files added');
 ```
 
+#### `AppendableListComponent`
+
+**Method changes**
+
+- `getItem({ n })` — `n` is now the item position in the whole list (`data-index`) instead of the
+  position among the rendered items. Results only differ with virtualization, where items outside
+  the scrolled area are not rendered: the item at position `n` must now be rendered.
+- `getContainer()` of the list item — replaced by the list item's `getContent()`, which returns a
+  component instead of a locator: `DataBlockComponent` for `expandable` lists, otherwise
+  `FormComponent`. Use their getters for the item parts, or `getRoot()` for the element
+  `getContainer()` returned.
+- `getItemsWrapper()` — returns the items wrapper locator instead of a wrapper object, and is no
+  longer async. Use its locator in place of the wrapper's `getRoot()`. The wrapper's
+  `getItem({ id, n })` was the same as the list's own `getItem({ id, n })`, use that instead.
+
+**Before:**
+
+```js
+const item = await appendableList.getItem({ n: 0 });
+await expect(item.getContainer()).toBeVisible();
+
+const itemsWrapper = await appendableList.getItemsWrapper();
+await expect(itemsWrapper.getRoot()).toBeVisible();
+const firstItem = itemsWrapper.getItem({ n: 0 });
+```
+
+**After:**
+
+```js
+const item = await appendableList.getItem({ n: 0 });
+await expect(item.getContent().getRoot()).toBeVisible();
+
+await expect(appendableList.getItemsWrapper()).toBeVisible();
+const firstItem = await appendableList.getItem({ n: 0 });
+```
+
 ## 2.3.7 → 2.3.9
 
 ### Breaking changes

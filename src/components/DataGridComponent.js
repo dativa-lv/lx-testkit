@@ -5,7 +5,7 @@ import { ButtonComponent } from './ButtonComponent.js';
 import { DropDownMenuComponent } from './DropDownMenuComponent.js';
 import { EmptyStateComponent } from './EmptyStateComponent.js';
 import { ToolbarComponent } from './ToolbarComponent.js';
-import { DataGridRow } from './helpers/DataGridRow.js';
+import { DataGridListRow, DataGridTableRow } from './helpers/DataGridRow.js';
 
 export class DataGridComponent extends BaseComponent {
   static component = 'lx-data-grid';
@@ -70,55 +70,65 @@ export class DataGridComponent extends BaseComponent {
     return this.getColumnHeader({ id }).locator(':scope > .lx-cell-header-sort-button');
   }
 
-  // Rendered rows only: with virtualization, rows outside the scrolled area are not in the DOM
-  getRows() {
-    return this.root.locator('.lx-grid-content > [role="row"]');
+  // Narrow screens (800px and below) show the rows as an appendable list instead of the table
+  get #list() {
+    return new AppendableListComponent({
+      parent: this.root.locator(':scope > .lx-data-grid-table-wrapper'),
+      directChild: true,
+    });
   }
 
+  // Rendered rows only: with virtualization, rows outside the scrolled area are not in the DOM.
+  // The list layout keeps the hidden table rendered, so the rows are picked by the layout.
+  async getRows() {
+    const { layout } = await this.getState();
+
+    return layout === 'list'
+      ? this.#list.getItems()
+      : this.root.locator('.lx-grid-content > [role="row"]');
+  }
+
+  // `n` is the row position in the grid's current order (after sorting)
   async getRow({ id = null, n = null } = {}) {
-    if (id == null && typeof n !== 'number') {
+    if (id === null && typeof n !== 'number') {
       throw new Error('DataGridRow requires id or n');
     }
 
     const { hasSelecting, selectionKind, layout } = await this.getState();
-
-    if (layout !== 'table') {
-      throw new Error(`Row is not available for layout: ${layout}, use getResponsiveList()`);
-    }
-
-    const rowId = id ?? (await this.#getRowAt(n).getAttribute('id')).replace(/^row-/, '');
-
-    return new DataGridRow({
-      parentRoot: this.root,
+    const rowId = id ?? (await this.#getRowIdAt(n, layout));
+    const row = {
       gridId: await this.getComponentId(),
       hasSelecting,
       selectionKind,
       id: rowId,
-    });
+    };
+
+    switch (layout) {
+      case 'table':
+        return new DataGridTableRow({ ...row, gridRoot: this.root });
+      case 'list':
+        return new DataGridListRow({ ...row, listRoot: this.#list.getRoot() });
+      default:
+        throw new Error(`Unknown layout: ${layout}`);
+    }
   }
 
-  // `n` is the row position in the grid's current order. Virtualized rows carry it in
-  // `data-index`, as only the rows around the scrolled area are rendered; otherwise every row is
-  // rendered in order.
-  #getRowAt(n) {
-    return this.root.locator(
-      `.lx-grid-content-virtualized > [role="row"][data-index="${n}"], ` +
-        `.lx-grid-content:not(.lx-grid-content-virtualized) > [role="row"]:nth-child(${n + 1})`
-    );
-  }
-
-  // Narrow screens (800px and below) show the rows as an appendable list instead of the table
-  async getResponsiveList() {
-    const { layout } = await this.getState();
-
-    if (layout !== 'list') {
-      throw new Error(`Responsive list is not available for layout: ${layout}`);
+  // Virtualized table rows carry their position in `data-index`, as only the rows around the
+  // scrolled area are rendered; otherwise every table row is rendered in order. List items always
+  // carry it.
+  async #getRowIdAt(n, layout) {
+    if (layout === 'list') {
+      return (await this.#list.getItem({ n })).getRoot().getAttribute('data-id');
     }
 
-    return new AppendableListComponent({
-      parent: this.root,
-      id: `${await this.getComponentId()}-list`,
-    });
+    const id = await this.root
+      .locator(
+        `.lx-grid-content-virtualized > [role="row"][data-index="${n}"], ` +
+          `.lx-grid-content:not(.lx-grid-content-virtualized) > [role="row"]:nth-child(${n + 1})`
+      )
+      .getAttribute('id');
+
+    return id.replace(/^row-/, '');
   }
 
   getEmptyState() {

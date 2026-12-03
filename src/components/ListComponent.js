@@ -21,7 +21,7 @@ export class ListComponent extends BaseComponent {
   }
 
   async getItem({ id = null, n = null } = {}) {
-    if (id == null && typeof n !== 'number') {
+    if (id === null && typeof n !== 'number') {
       throw new Error('ListItem requires id or n');
     }
 
