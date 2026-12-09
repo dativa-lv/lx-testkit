@@ -153,7 +153,7 @@ Without access, the camera shows the error state.
 - `getFlashlightToggle()` - returns the flashlight toggle **component** (`ToggleComponent`). Only for `hasFlashlightToggle`, when the camera supports a torch. _Async_.
 - `getTakePhotoButton()` - returns the take photo button **component** (`ButtonComponent`), shown while there is no photo. _Async_.
 - `getDeletePhotoButton()` - returns the delete photo button **component** (`ButtonComponent`), shown while there is a photo. _Async_.
-- `getErrorState()` - returns the error **component** (`EmptyStateComponent`), shown without camera access, with the `refresh` action.
+- `getErrorState()` - returns the error **component** (`EmptyStateComponent`), shown without camera access, with the `refresh` action. _Async_.
 - `getHelperText()` - returns the inline helperText **locator** (`helperTextKind="label"`).
 - `getHelperIconWrapper()` - returns the helperText info wrapper **locator** (`helperTextKind="icon"`).
 - `getHelperIcon()` - returns the helperText info icon **component** (`IconComponent`) (`helperTextKind="icon"`).
@@ -209,7 +209,7 @@ width, not the viewport: `size = 'l'` above 900px, `'m'` below.
   - `getStatusText()` - returns the status **locator** (`typingUsers` names and the status text).
   - `getActionButton({ id })` - returns a `typingActionDefinitions` button **component** (`ButtonComponent`), rendered when one action is visible.
   - `getActionsMenu()` - returns the actions **component** (`DropDownMenuComponent`), rendered when more actions are visible. _Async_.
-- `getEmptyState()` - returns the empty state **component** (`EmptyStateComponent`), shown without messages and typing.
+- `getEmptyState()` - returns the empty state **component** (`EmptyStateComponent`), shown without messages and typing. _Async_.
 - `getScrollDownButton()` - returns the scroll to latest messages button **component** (`ButtonComponent`), shown while the list is scrolled up. _Async_.
 - `getMessageInput()` - returns the message input **component** (`TextAreaComponent`). Enter sends, Shift+Enter adds a new line. _Async_.
 - `getSendButton()` - returns the send button **component** (`ButtonComponent`), disabled while the input is empty. _Async_.
@@ -320,7 +320,7 @@ instead of the table (`state.layout = 'list'`). The row getters work the same in
   - `getActionButton({ id })` - returns a row action button **component** (`ButtonComponent`) by action id. In the table layout, with up to two visible actions every action is a button; with more, only the first one is. In the list layout, only a single visible action is a button.
   - `getActionsMenu()` - returns the row actions **component** (`DropDownMenuComponent`), rendered when not every visible action is a button. Its `getActionButton({ id })` returns the menu actions by action id. _Async_.
   - `getHeader()` - returns the row header **locator**, which expands the row (carries `aria-expanded`); rows are collapsed by default. Only for `layout = 'list'`.
-- `getEmptyState()` - returns the empty state **component** (`EmptyStateComponent`), shown when there are no items.
+- `getEmptyState()` - returns the empty state **component** (`EmptyStateComponent`), shown when there are no items. _Async_.
 - `getSkeleton()` - returns the loading skeleton **locator**, shown instead of the table while `loading`.
 - `getItemsCount()` - returns the items count **locator** in the status bar.
 - `getFirstPageButton()` - returns the first page button **component** (`ButtonComponent`) (`hasPaging`). _Async_.
@@ -460,6 +460,7 @@ Use `EmptyStateComponent` for LX empty states.
 **Available methods:**
 
 - `getRoot()` - returns the empty state component root **locator**.
+- `getComponentId()` - returns the component id, read from `id` when the wrapper was created without one. _Async_.
 - `getIcon()` - returns the icon **component** (`IconComponent`).
 - `getLabel()` - returns the label **locator**.
 - `getDescription()` - returns the description **locator**.
@@ -704,10 +705,11 @@ flat list of matches.
 - `getSelectionActionButton({ id })` - returns a `selectionActionDefinitions` button **component** (`ButtonComponent`), shown while items are selected.
 - `getSelectionActionsMenu()` - returns the selection actions **component** (`DropDownMenuComponent`) used instead of the buttons in a narrow list. _Async_.
 - `getTreeBackButton()` - returns the back button **component** (`ButtonComponent`) of the opened level in the narrow treelist layout. Only for `kind = 'treelist'`. _Async_.
-- `getEmptyState()` - returns the empty state **component** (`EmptyStateComponent`), shown for an empty list (with `emptyStateIcon` and `emptyStateActionDefinitions`) or, with the label only, when a client search finds nothing.
-- `getLoadMoreButton()` - returns the load more button **component** (`ButtonComponent`) (`showLoadMore`).
+- `getEmptyState()` - returns the empty state **component** (`EmptyStateComponent`), shown for an empty list (with `emptyStateIcon` and `emptyStateActionDefinitions`). _Async_.
+- `getNotFoundState()` - returns the empty state **component** (`EmptyStateComponent`) with the label only, shown when a client search finds nothing. _Async_.
+- `getLoadMoreButton()` - returns the load more button **component** (`ButtonComponent`) (`showLoadMore`). _Async_.
 - `getLoader()` - returns the list loader **component** (`LoaderComponent`) (`loading` without `showLoadMore`).
-- `getSkipLink()` - returns the skip link **component** (`SkipLinkComponent`) (`hasSkipLink`).
+- `getSkipLink()` - returns the skip link **component** (`SkipLinkComponent`) (`hasSkipLink`). _Async_.
 
 ---
 

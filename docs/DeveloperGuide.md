@@ -43,6 +43,11 @@ that same `id` through `data-id` or `id`:
 
 Without `data-id` or `id`, page-level lookup cannot work reliably.
 
+Inner elements that tests target (buttons, empty states, inputs) carry an id derived from the
+component id, as `${id}-<part>` (for example `${id}-empty-state`, `${id}-load-more-button`).
+Getters build these ids from `getComponentId()`, so they work both with and without a known id.
+Pass the id explicitly in lx/ui instead of relying on a generated one.
+
 ### 3) `data-container` for stable internal containers (when needed)
 
 Use `data-container` for important nested structures inside a component when

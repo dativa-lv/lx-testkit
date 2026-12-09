@@ -7,6 +7,101 @@ releases.
 Testkit versions track [LX/UI](https://github.com/dativa-lv/lx-ui) releases, because the locators
 follow LX/UI's markup. Upgrade both together.
 
+## 2.3.16 → 2.3.17
+
+### Breaking changes
+
+#### `ListComponent`
+
+**Method changes**
+
+- `getEmptyState()` — now _async_ and finds the empty state by its id (`<listId>-empty-state`). It
+  returns only the empty-list state. A client search that finds nothing has its own getter.
+- `getNotFoundState()` — new. Returns the state shown when a client search finds nothing
+  (`<listId>-not-found`). _Async_.
+- `getLoadMoreButton()` — now _async_ and finds the button by its id (`<listId>-load-more-button`).
+- `getSkipLink()` — now _async_ and finds the skip link by its id (`<listId>-skip-link`), so a
+  skip link of a form inside the list no longer matches.
+
+**Before:**
+
+```js
+const list = new ListComponent({ page, id: 'tasks' });
+await expect(list.getEmptyState().getRoot()).toBeVisible();
+await list.getLoadMoreButton().getRoot().click();
+await list.getSkipLink().getButton().getRoot().focus();
+```
+
+**After:**
+
+```js
+const list = new ListComponent({ page, id: 'tasks' });
+await expect((await list.getEmptyState()).getRoot()).toBeVisible();
+await expect((await list.getNotFoundState()).getRoot()).toBeVisible(); // after a search
+await (await list.getLoadMoreButton()).getRoot().click();
+await (await list.getSkipLink()).getButton().getRoot().focus();
+```
+
+#### `DataGridComponent`
+
+**Method changes**
+
+- `getEmptyState()` — now _async_ and finds the empty state by its id (`<gridId>-empty-state`).
+
+**Before:**
+
+```js
+const grid = new DataGridComponent({ page, id: 'payouts' });
+await expect(grid.getEmptyState().getRoot()).toBeVisible();
+```
+
+**After:**
+
+```js
+const grid = new DataGridComponent({ page, id: 'payouts' });
+await expect((await grid.getEmptyState()).getRoot()).toBeVisible();
+```
+
+#### `ChatComponent`
+
+**Method changes**
+
+- `getEmptyState()` — now _async_ and finds the empty state by its id (`<chatId>-empty-state`).
+
+**Before:**
+
+```js
+const chat = new ChatComponent({ page, id: 'support' });
+await expect(chat.getEmptyState().getRoot()).toBeVisible();
+```
+
+**After:**
+
+```js
+const chat = new ChatComponent({ page, id: 'support' });
+await expect((await chat.getEmptyState()).getRoot()).toBeVisible();
+```
+
+#### `CameraComponent`
+
+**Method changes**
+
+- `getErrorState()` — now _async_ and finds the error state by its id (`<cameraId>-error-state`).
+
+**Before:**
+
+```js
+const camera = new CameraComponent({ page, id: 'photo' });
+await expect(camera.getErrorState().getRoot()).toBeVisible();
+```
+
+**After:**
+
+```js
+const camera = new CameraComponent({ page, id: 'photo' });
+await expect((await camera.getErrorState()).getRoot()).toBeVisible();
+```
+
 ## 2.3.15 → 2.3.16
 
 ### Breaking changes

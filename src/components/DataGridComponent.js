@@ -131,10 +131,10 @@ export class DataGridComponent extends BaseComponent {
     return id.replace(/^row-/, '');
   }
 
-  getEmptyState() {
+  async getEmptyState() {
     return new EmptyStateComponent({
-      parent: this.root.locator('.lx-data-grid-table-wrapper'),
-      directChild: true,
+      parent: this.root,
+      id: `${await this.getComponentId()}-empty-state`,
     });
   }
 

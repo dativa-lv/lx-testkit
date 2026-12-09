@@ -109,8 +109,11 @@ export class CameraComponent extends BaseComponent {
   }
 
   // Shown when camera access is denied or no camera is available
-  getErrorState() {
-    return new EmptyStateComponent({ parent: this.root.locator('.lx-camera-error') });
+  async getErrorState() {
+    return new EmptyStateComponent({
+      parent: this.root,
+      id: `${await this.getComponentId()}-error-state`,
+    });
   }
 
   getHelperText() {

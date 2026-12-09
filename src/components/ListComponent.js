@@ -66,7 +66,10 @@ export class ListComponent extends BaseComponent {
   }
 
   async getSelectionActionsMenu() {
-    return DropDownMenuComponent.fromParent(this.root.locator('.selection-action-buttons-small'));
+    return new DropDownMenuComponent({
+      parent: this.root,
+      id: `${await this.getComponentId()}-selection-actions-menu`,
+    });
   }
 
   // Back button of the opened level in the narrow treelist layout
@@ -82,19 +85,35 @@ export class ListComponent extends BaseComponent {
     return new ButtonComponent({ parent: parentRow, directChild: true });
   }
 
-  getEmptyState() {
-    return new EmptyStateComponent({ parent: this.root });
+  async getEmptyState() {
+    return new EmptyStateComponent({
+      parent: this.root,
+      id: `${await this.getComponentId()}-empty-state`,
+    });
   }
 
-  getLoadMoreButton() {
-    return new ButtonComponent({ parent: this.root.locator('.lx-load-more-button') });
+  async getNotFoundState() {
+    return new EmptyStateComponent({
+      parent: this.root,
+      id: `${await this.getComponentId()}-not-found`,
+    });
+  }
+
+  async getLoadMoreButton() {
+    return new ButtonComponent({
+      parent: this.root,
+      id: `${await this.getComponentId()}-load-more-button`,
+    });
   }
 
   getLoader() {
     return new LoaderComponent({ parent: this.root.locator('.lx-list-loader') });
   }
 
-  getSkipLink() {
-    return new SkipLinkComponent({ parent: this.root });
+  async getSkipLink() {
+    return new SkipLinkComponent({
+      parent: this.root,
+      id: `${await this.getComponentId()}-skip-link`,
+    });
   }
 }

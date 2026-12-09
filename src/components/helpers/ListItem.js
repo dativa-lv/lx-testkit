@@ -66,7 +66,7 @@ export class ListItem {
   }
 
   async getActionsMenu() {
-    return DropDownMenuComponent.fromParent(this.wrapper.locator('.lx-list-item-actions'));
+    return new DropDownMenuComponent({ parent: this.wrapper, id: `${this.id}-actions-menu` });
   }
 
   getSelectionControl() {

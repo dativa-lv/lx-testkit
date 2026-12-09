@@ -40,6 +40,6 @@ export class RowComponent extends BaseComponent {
   }
 
   async getActionsMenu() {
-    return DropDownMenuComponent.fromParent(this.getHeader());
+    return new DropDownMenuComponent({ parent: this.getHeader(), id: `${this.id}-actions-menu` });
   }
 }

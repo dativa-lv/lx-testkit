@@ -34,8 +34,11 @@ export class ChatComponent extends BaseComponent {
     return new ChatTypingIndicator({ parentRoot: this.root, chatId: await this.getComponentId() });
   }
 
-  getEmptyState() {
-    return new EmptyStateComponent({ parent: this.root.locator('.lx-chat-message-list') });
+  async getEmptyState() {
+    return new EmptyStateComponent({
+      parent: this.root,
+      id: `${await this.getComponentId()}-empty-state`,
+    });
   }
 
   // Shown while the message list is scrolled away from the latest messages

@@ -6,6 +6,11 @@ import { IconComponent } from './IconComponent.js';
 export class EmptyStateComponent extends BaseComponent {
   static component = 'lx-empty-state';
 
+  // Inner ids are derived from the component id, which a parent-only lookup does not know
+  async getComponentId() {
+    return this.id ?? this.root.getAttribute('id');
+  }
+
   get #data() {
     return this.root.locator(':scope > .lx-empty-state-data');
   }
@@ -28,6 +33,9 @@ export class EmptyStateComponent extends BaseComponent {
   }
 
   async getActionsMenu() {
-    return DropDownMenuComponent.fromParent(this.#data);
+    return new DropDownMenuComponent({
+      parent: this.#data,
+      id: `${await this.getComponentId()}-actions-menu`,
+    });
   }
 }
