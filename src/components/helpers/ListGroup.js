@@ -1,3 +1,4 @@
+/** @import { Locator } from '@playwright/test' */
 import { ButtonComponent } from '../ButtonComponent.js';
 import { ExpanderComponent } from '../ExpanderComponent.js';
 import { ListItem } from './ListItem.js';
@@ -16,6 +17,7 @@ export class ListGroup {
     // Draggable group expanders are prefixed with the list id; other kinds use the bare group id
     const expanderId = kind === 'draggable' ? `${listId}-${this.id}-group` : this.id;
     this.expander = new ExpanderComponent({ parent: parentRoot, id: expanderId });
+    /** @type {Locator} */
     this.root = this.expander.getRoot();
   }
 

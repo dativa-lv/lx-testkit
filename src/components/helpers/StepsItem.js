@@ -1,3 +1,4 @@
+/** @import { Locator } from '@playwright/test' */
 import { IconComponent } from '../IconComponent.js';
 import { LoaderComponent } from '../LoaderComponent.js';
 
@@ -7,7 +8,9 @@ export class StepsItem {
       throw new Error('StepsItem requires id');
     }
 
+    /** @type {Locator} */
     this.parentRoot = parentRoot;
+    /** @type {Locator} */
     this.root = this.parentRoot.locator(
       `[id$="-step-${id}"]:visible, [id$="-step-small-${id}"]:visible`
     );

@@ -9,9 +9,10 @@ accessibility protocol tool's report/protocol format.
 
 ## Installation
 
-`testkit-a11y` and its dependencies (`playwright`, `@axe-core/playwright`)
-ship with `testkit` itself - no extra install step beyond adding `testkit` as
-a dependency. Playwright still needs a browser binary available:
+`testkit-a11y` ships with `testkit`, together with `@axe-core/playwright`. It runs
+the browser with the `@playwright/test` of your project, a peer dependency of
+`testkit` that test projects already have. Playwright still needs a browser
+binary available:
 
 ```bash
 bunx playwright install chromium

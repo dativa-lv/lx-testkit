@@ -1,5 +1,14 @@
+/** @import { Locator, Page } from '@playwright/test' */
+
 export class BaseComponent {
   // Subclasses declare their data-component as `static component = 'lx-…'`
+  /** @type {string} */
+  static component;
+
+  /**
+   * @param {{ page?: Page, parent?: Locator, id?: string, directChild?: boolean,
+   *   visibleOnly?: boolean }} [options]
+   */
   constructor({
     page = null,
     parent = null,
@@ -39,6 +48,7 @@ export class BaseComponent {
     this.id = id;
     // `visibleOnly` matches only visible elements, for components rendered in several variants of
     // which CSS shows one, depending on the viewport width
+    /** @type {Locator} */
     this.root = visibleOnly ? root.filter({ visible: true }) : root;
   }
 

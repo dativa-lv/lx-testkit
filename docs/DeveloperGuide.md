@@ -164,6 +164,16 @@ Do not add extra constructor requirements unless they are truly necessary.
 Use `async` methods only when you need `await this.getState()` to decide which
 locator/component to return. For example, see `ValuePickerComponent`.
 
+## Types
+
+`bun run build` generates the `.d.ts` files the package ships into `dist/types`, from the code and
+JSDoc in `src`. CI runs it and fails on type errors.
+
+When TypeScript cannot infer a type, annotate it with JSDoc. Helper classes that do not extend
+`BaseComponent` need `/** @type {Locator} */` on `this.root`; without it, every method built on it
+is typed as `any`. Import Playwright types from `@playwright/test`, never from `playwright` or
+`playwright-core`: consumers' `expect` only accepts locators from their own `@playwright/test`.
+
 ## Handling variants and unsupported combinations
 
 For components with multiple render variants:

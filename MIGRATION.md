@@ -102,6 +102,22 @@ const camera = new CameraComponent({ page, id: 'photo' });
 await expect((await camera.getErrorState()).getRoot()).toBeVisible();
 ```
 
+#### `@playwright/test` is a peer dependency
+
+Testkit uses the `@playwright/test` installed in your project (`^1.55.0`) instead of its own
+`playwright` dependency, so testkit locators and pages are the same types as the ones your tests
+use. Projects that run Playwright tests already have it, because `test` and `expect` come from it.
+
+### Other changes
+
+#### Type declarations
+
+The package ships TypeScript declarations for `@dativa-lv/lx-testkit` and
+`@dativa-lv/lx-testkit/accessibility`. In projects that typecheck their tests (TypeScript, or
+JavaScript with `checkJs`), testkit components are no longer typed as `any`, so the first typecheck
+after upgrading can report mistakes that were hidden until now, such as calls to methods that do
+not exist. Methods removed in later releases then fail the typecheck instead of a test run.
+
 ## 2.3.15 → 2.3.16
 
 ### Breaking changes

@@ -1,3 +1,4 @@
+/** @import { Locator } from '@playwright/test' */
 import { ButtonComponent } from '../ButtonComponent.js';
 import { DataBlockComponent } from '../DataBlockComponent.js';
 import { FormComponent } from '../FormComponent.js';
@@ -12,8 +13,10 @@ export class AppendableListItem {
       throw new Error('AppendableListItem requires id or n');
     }
 
+    /** @type {Locator} */
     this.parentRoot = parentRoot;
     this.expandable = expandable;
+    /** @type {Locator} */
     this.root = parentRoot.locator(
       id === null
         ? `.lx-appendable-list-item[data-index="${n}"]`
@@ -36,8 +39,12 @@ export class AppendableListItem {
   // With `expandable`, the remove action is a button only while it is the only action, otherwise
   // it is in the data block actions menu
   getRemoveButton() {
-    return this.expandable
-      ? this.getContent().getActionButton({ id: REMOVE_ACTION_ID })
-      : new ButtonComponent({ parent: this.root.locator('.appendable-list-remove') });
+    if (this.expandable) {
+      const dataBlock = /** @type {DataBlockComponent} */ (this.getContent());
+
+      return dataBlock.getActionButton({ id: REMOVE_ACTION_ID });
+    }
+
+    return new ButtonComponent({ parent: this.root.locator('.appendable-list-remove') });
   }
 }

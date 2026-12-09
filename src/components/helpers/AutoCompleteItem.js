@@ -1,3 +1,4 @@
+/** @import { Locator } from '@playwright/test' */
 import { CheckboxComponent } from '../CheckboxComponent.js';
 import { IconComponent } from '../IconComponent.js';
 
@@ -5,6 +6,7 @@ import { IconComponent } from '../IconComponent.js';
 // selection, apart from the checkbox (multiple) and the checkmark icon (single, selected only).
 export class AutoCompleteItem {
   constructor({ root }) {
+    /** @type {Locator} */
     this.root = root;
   }
 

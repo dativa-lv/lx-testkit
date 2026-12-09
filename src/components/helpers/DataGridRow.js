@@ -1,3 +1,5 @@
+/** @import { Locator } from '@playwright/test' */
+/** @import { DataBlockComponent } from '../DataBlockComponent.js' */
 import { ButtonComponent } from '../ButtonComponent.js';
 import { CheckboxComponent } from '../CheckboxComponent.js';
 import { DropDownMenuComponent } from '../DropDownMenuComponent.js';
@@ -7,7 +9,9 @@ import { AppendableListItem } from './AppendableListItem.js';
 // One grid row, in either layout. Row ids are not unique across grids, so the row is always looked
 // up inside its own grid.
 class DataGridRow {
+  /** @param {Record<string, any>} options */
   constructor({ root, gridId, hasSelecting, selectionKind, id }) {
+    /** @type {Locator} */
     this.root = root;
     this.gridId = gridId;
     this.hasSelecting = hasSelecting;
@@ -80,13 +84,14 @@ export class DataGridTableRow extends DataGridRow {
 // An item of the appendable list, shown on narrow screens. Each item is collapsed by default, with
 // the cells as form rows in its content and the icon columns gathered in the last row.
 export class DataGridListRow extends DataGridRow {
+  /** @type {DataBlockComponent} */
   #dataBlock;
 
   constructor({ listRoot, ...rest }) {
     const item = new AppendableListItem({ parentRoot: listRoot, expandable: true, id: rest.id });
 
     super({ ...rest, root: item.getRoot() });
-    this.#dataBlock = item.getContent();
+    this.#dataBlock = /** @type {DataBlockComponent} */ (item.getContent());
   }
 
   // Cells are the values without their labels, so they read the same as table cells

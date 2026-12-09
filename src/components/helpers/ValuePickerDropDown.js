@@ -1,3 +1,4 @@
+/** @import { Locator } from '@playwright/test' */
 import { ButtonComponent } from '../ButtonComponent.js';
 import { CheckboxComponent } from '../CheckboxComponent.js';
 import { IconComponent } from '../IconComponent.js';
@@ -10,6 +11,7 @@ class ValuePickerDropDownItem {
     }
 
     this.selectionKind = selectionKind;
+    /** @type {Locator} */
     this.root = id
       ? panel.locator(`[role="option"][id="${pickerId}-item-${id}"]`)
       : panel.locator('[role="option"]').nth(n);
@@ -51,6 +53,7 @@ class ValuePickerDropDownItem {
 // The panel is teleported to #poppers, so panel lookups go through the page.
 export class ValuePickerDropDown {
   constructor({ parentRoot, id, selectionKind }) {
+    /** @type {Locator} */
     this.parentRoot = parentRoot;
     this.id = id;
     this.selectionKind = selectionKind;

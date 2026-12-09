@@ -76,6 +76,13 @@ test('value picker item is visible', async ({ page }) => {
 });
 ```
 
+## Types
+
+The package ships TypeScript declarations for both entry points (`@dativa-lv/lx-testkit` and
+`@dativa-lv/lx-testkit/accessibility`). Editors use them for completion. In projects that typecheck
+their tests (TypeScript, or JavaScript with `checkJs`), a call to a method that a testkit upgrade
+removed or renamed fails the typecheck instead of a test run.
+
 ## Read the docs
 
 For full API details and conventions, read:

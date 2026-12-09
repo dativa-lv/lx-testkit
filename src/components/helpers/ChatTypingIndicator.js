@@ -1,9 +1,11 @@
+/** @import { Locator } from '@playwright/test' */
 import { ButtonComponent } from '../ButtonComponent.js';
 import { DropDownMenuComponent } from '../DropDownMenuComponent.js';
 
 // Shown after the messages while `typing` is on
 export class ChatTypingIndicator {
   constructor({ parentRoot, chatId }) {
+    /** @type {Locator} */
     this.root = parentRoot.locator(`[id="${chatId}-typing"]`);
     this.itemId = `${chatId}-typing-item`;
   }

@@ -35,6 +35,7 @@ function formatErrorDetails(violation, { needsManualReview = false } = {}) {
  * page - criteria in those categories stay "not-verifiable" until unlocked.
  */
 export class AccessibilityReportBuilder {
+  /** @param {Record<string, any>} [options] */
   constructor({ projectName, protocol = {}, baseUrl, generatedAt = new Date() } = {}) {
     const isoDate = generatedAt.toISOString();
 

@@ -135,7 +135,7 @@ export async function main(argv = process.argv.slice(2)) {
   return 0;
 }
 
-if (typeof Bun !== 'undefined') {
+if (typeof globalThis.Bun !== 'undefined') {
   const { spawnSync } = await import('node:child_process');
 
   const result = spawnSync(

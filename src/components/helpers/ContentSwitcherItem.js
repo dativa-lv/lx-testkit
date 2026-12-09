@@ -1,3 +1,4 @@
+/** @import { Locator } from '@playwright/test' */
 import { IconComponent } from '../IconComponent.js';
 import { BadgeComponent } from '../BadgeComponent.js';
 
@@ -7,7 +8,9 @@ export class ContentSwitcherItem {
       throw new Error('ContentSwitcherItem requires id or n');
     }
 
+    /** @type {Locator} */
     this.parentRoot = parentRoot;
+    /** @type {Locator} */
     this.root = null;
 
     if (id) {

@@ -1,3 +1,4 @@
+/** @import { Locator } from '@playwright/test' */
 import { IconComponent } from '../IconComponent.js';
 
 // One notification (toast). Clicking anywhere on it closes it.
@@ -7,6 +8,7 @@ export class NotificationItem {
       throw new Error('NotificationItem requires root');
     }
 
+    /** @type {Locator} */
     this.root = root;
   }
 

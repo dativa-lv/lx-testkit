@@ -1,3 +1,4 @@
+/** @import { Locator } from '@playwright/test' */
 import { RadioButtonComponent } from '../RadioButtonComponent.js';
 import { CheckboxComponent } from '../CheckboxComponent.js';
 import { IconComponent } from '../IconComponent.js';
@@ -8,9 +9,11 @@ export class ValuePickerItem {
       throw new Error('ValuePickerItem requires id or n');
     }
 
+    /** @type {Locator} */
     this.parentRoot = parentRoot;
     this.variant = variant;
     this.selectionKind = selectionKind;
+    /** @type {Locator} */
     this.root = null;
 
     if (id) {

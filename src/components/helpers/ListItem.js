@@ -1,3 +1,4 @@
+/** @import { Locator } from '@playwright/test' */
 import { ButtonComponent } from '../ButtonComponent.js';
 import { CheckboxComponent } from '../CheckboxComponent.js';
 import { DropDownMenuComponent } from '../DropDownMenuComponent.js';
@@ -11,11 +12,13 @@ export class ListItem {
       throw new Error('ListItem requires id');
     }
 
+    /** @type {Locator} */
     this.parentRoot = parentRoot;
     this.kind = kind;
     this.hasSelecting = hasSelecting;
     this.selectionKind = selectionKind;
     this.id = `${id}`;
+    /** @type {Locator} */
     this.root = parentRoot.locator(
       `[data-container="list-item"]:has(> .lx-list-item-wrapper[id="${this.id}"])`
     );

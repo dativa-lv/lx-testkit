@@ -94,7 +94,7 @@ export class NumberInputComponent extends BaseComponent {
     }
     const input = await this.getInput();
 
-    return input.evaluate((el) => ({
+    return input.evaluate((/** @type {HTMLInputElement} */ el) => ({
       value: Number(el.value),
       min: Number(el.min),
       max: Number(el.max),

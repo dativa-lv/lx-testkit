@@ -110,15 +110,16 @@ async function checkEscapeClosesDialog(page) {
 // read `false`.
 async function pressAndDetectClick(page, key) {
   const armed = await page.evaluate(() => {
-    const el = window.__a11yActivationTarget;
+    const win = /** @type {any} */ (window);
+    const el = win.__a11yActivationTarget;
     if (!el || !el.isConnected) {
       return false;
     }
     if (document.activeElement !== el) {
       el.focus();
     }
-    window.__a11yActivationClicked = false;
-    el.addEventListener('click', () => (window.__a11yActivationClicked = true), { once: true });
+    win.__a11yActivationClicked = false;
+    el.addEventListener('click', () => (win.__a11yActivationClicked = true), { once: true });
     return true;
   });
 
@@ -127,12 +128,13 @@ async function pressAndDetectClick(page, key) {
   }
 
   await page.keyboard.press(key);
-  return page.evaluate(() => window.__a11yActivationClicked);
+  return page.evaluate(() => /** @type {any} */ (window).__a11yActivationClicked);
 }
 
 async function checkActivation(page) {
   const hasTarget = await page.evaluate(() => {
-    window.__a11yActivationTarget = document.activeElement;
+    const win = /** @type {any} */ (window);
+    win.__a11yActivationTarget = document.activeElement;
     return Boolean(document.activeElement);
   });
 
@@ -148,10 +150,11 @@ async function checkActivation(page) {
 
 async function recordTabTrace(page, tabCount, maxActivationChecks) {
   await page.evaluate(() => {
+    const win = /** @type {any} */ (window);
     if (document.activeElement && document.activeElement !== document.body) {
-      document.activeElement.blur();
+      /** @type {HTMLElement} */ (document.activeElement).blur();
     }
-    window.__a11yPrevFocus = null;
+    win.__a11yPrevFocus = null;
   });
 
   const steps = [];
@@ -161,9 +164,10 @@ async function recordTabTrace(page, tabCount, maxActivationChecks) {
     await page.keyboard.press('Tab');
 
     const step = await page.evaluate(() => {
+      const win = /** @type {any} */ (window);
       const el = document.activeElement;
-      const same = el === window.__a11yPrevFocus;
-      window.__a11yPrevFocus = el;
+      const same = el === win.__a11yPrevFocus;
+      win.__a11yPrevFocus = el;
 
       if (!el || el === document.body) {
         return { same, isBody: true };
@@ -206,6 +210,7 @@ export async function checkKeyboard(page, { maxTabs = 40, maxActivationChecks = 
 
   const steps = await recordTabTrace(page, Math.min(candidateCount, maxTabs), maxActivationChecks);
   const analysis = analyzeTabTrace(steps);
+  /** @type {Array<Record<string, any>>} */
   const findings = dialogFinding ? [{ ...dialogFinding, violation: true }] : [];
 
   if (analysis.reachedNothing) {

@@ -1,3 +1,4 @@
+/** @import { Locator } from '@playwright/test' */
 import { ButtonComponent } from '../ButtonComponent.js';
 
 export class FileUploaderItem {
@@ -6,9 +7,11 @@ export class FileUploaderItem {
       throw new Error('FileUploaderItem requires id');
     }
 
+    /** @type {Locator} */
     this.parentRoot = parentRoot;
     this.mode = mode;
     this.id = id;
+    /** @type {Locator} */
     this.root = this.parentRoot.locator(`[data-container="file-uploader-item"][id="${id}"]`);
   }
 

@@ -1,0 +1,21 @@
+{
+  "include": ["src/**/*.js"],
+  "compilerOptions": {
+    "strictNullChecks": false,
+    "strict": false,
+    "checkJs": true,
+    "allowJs": true,
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "lib": ["ES2022", "dom"],
+    "types": ["node"],
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "src",
+    "outDir": "dist/types"
+  }
+}

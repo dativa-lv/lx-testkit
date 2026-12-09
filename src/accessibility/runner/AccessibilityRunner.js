@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { chromium } from '@playwright/test';
 import { resolvePageUrl } from '../config/resolveUrl.js';
 import { scanPageForViolations } from '../scanner/AxeScanner.js';
 import { runCustomChecks } from '../customChecks/index.js';
@@ -23,6 +23,9 @@ import * as testkit from '../../components/index.js';
  * This function has no knowledge of WCAG criteria or the LX report format -
  * that mapping/building happens downstream in `wcag/evaluator.js` and
  * `report/AccessibilityReportBuilder.js`.
+ *
+ * @param {Record<string, any>} config
+ * @param {{ onPageScanned?: (result: Record<string, any>) => void }} [options]
  */
 export async function runAccessibilityChecks(config, { onPageScanned } = {}) {
   const browser = await chromium.launch();

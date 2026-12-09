@@ -1,3 +1,4 @@
+/** @import { Locator } from '@playwright/test' */
 import { ButtonComponent } from '../ButtonComponent.js';
 import { DropDownMenuComponent } from '../DropDownMenuComponent.js';
 import { IconComponent } from '../IconComponent.js';
@@ -7,8 +8,10 @@ import { IconComponent } from '../IconComponent.js';
 // lookups go through DropDownMenuComponent.
 export class ValuePickerRotator {
   constructor({ parentRoot, id, menuId }) {
+    /** @type {Locator} */
     this.parentRoot = parentRoot;
     this.id = id;
+    /** @type {Locator} */
     this.root = parentRoot.locator(`.lx-rotator[id="${id}"]`);
     this.menu = new DropDownMenuComponent({ parent: this.root, id: menuId });
   }

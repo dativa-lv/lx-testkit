@@ -1,3 +1,4 @@
+/** @import { Locator } from '@playwright/test' */
 import { BadgeComponent } from '../BadgeComponent.js';
 import { ButtonComponent } from '../ButtonComponent.js';
 import { DropDownMenuComponent } from '../DropDownMenuComponent.js';
@@ -10,9 +11,11 @@ export class ChatMessage {
       throw new Error('ChatMessage requires id');
     }
 
+    /** @type {Locator} */
     this.parentRoot = parentRoot;
     this.id = `${id}`;
     this.domId = `${chatId}-message-${this.id}`;
+    /** @type {Locator} */
     this.root = parentRoot.locator(`.lx-chat-message[id="${this.domId}"]`);
   }
 

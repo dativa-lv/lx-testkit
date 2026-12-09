@@ -13,23 +13,31 @@
   "homepage": "https://lx-ui.dev/",
   "version": "0.1.0",
   "type": "module",
+  "typings": "./dist/types/components/index.d.ts",
   "exports": {
-    ".": "./src/components/index.js",
-    "./accessibility": "./src/accessibility/index.js"
+    ".": {
+      "types": "./dist/types/components/index.d.ts",
+      "default": "./src/components/index.js"
+    },
+    "./accessibility": {
+      "types": "./dist/types/accessibility/index.d.ts",
+      "default": "./src/accessibility/index.js"
+    }
   },
   "bin": {
     "testkit-a11y": "./src/accessibility/cli/index.js"
   },
   "scripts": {
+    "build": "bun scripts/build-types.mjs",
     "test": "bun test",
     "testkit-a11y": "node ./src/accessibility/cli/index.js"
   },
   "dependencies": {
-    "@axe-core/playwright": "^4.10.2",
-    "playwright": "^1.55.0"
+    "@axe-core/playwright": "^4.10.2"
   },
   "peerDependencies": {
-    "@dativa-lv/lx-ui": "2.3.16"
+    "@dativa-lv/lx-ui": "2.3.16",
+    "@playwright/test": "^1.55.0"
   },
   "peerDependenciesMeta": {
     "@dativa-lv/lx-ui": {
@@ -38,7 +46,13 @@
   },
   "files": [
     "src",
+    "dist",
     "README.md",
     "LICENSE"
-  ]
+  ],
+  "devDependencies": {
+    "@playwright/test": "1.62.0",
+    "@types/node": "26.6.11",
+    "typescript": "5.9.3"
+  }
 }
