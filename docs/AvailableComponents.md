@@ -229,6 +229,7 @@ Use `CheckboxComponent` for LX checkboxes.
 - `getLabelWrapper()` - returns the checkbox label wrapper **locator**.
 - `getLabel()` - returns the visible checkbox label **locator**.
 - `getAppearance()` - returns the visual checkbox control **locator**.
+- `getThumb()` - returns the checkbox thumb **locator**.
 - `getThumbIcon()` - returns the checkbox thumb icon **locator**.
 - `getInvalidationMessage()` - returns the invalidation message **locator**.
 

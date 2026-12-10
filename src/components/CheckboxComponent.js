@@ -20,8 +20,12 @@ export class CheckboxComponent extends BaseComponent {
     return this.root.locator('.lx-checkbox-container');
   }
 
+  getThumb() {
+    return this.root.locator('.lx-checkbox-thumb');
+  }
+
   getThumbIcon() {
-    return new IconComponent({ parent: this.root.locator('.lx-checkbox-thumb') });
+    return new IconComponent({ parent: this.getThumb() });
   }
 
   getInvalidationMessage() {
