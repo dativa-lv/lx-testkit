@@ -40,7 +40,7 @@ export class PersonDisplayComponent extends BaseComponent {
   }
 
   getOverflowCounter() {
-    return this.root.locator('.lx-person-display-multiple > .overflow');
+    return this.root.locator('.lx-person-display-multiple > .lx-person-display-overflow');
   }
 
   // At most one empty value renders: for no people, a missing name or a missing description
