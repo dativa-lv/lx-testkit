@@ -17,7 +17,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/npm/dependency-version/%40dativa-lv%2Flx-testkit/peer/%40dativa-lv%2Flx-ui?color=blue&label=%40dativa-lv%2Flx-ui" alt="LX/UI version" />
-  <img src="https://img.shields.io/github/package-json/dependency-version/dativa-lv/lx-testkit/playwright?label=playwright" alt="playwright version" />
+  <img src="https://img.shields.io/github/package-json/dependency-version/dativa-lv/lx-testkit/peer/%40playwright%2Ftest?label=%40playwright%2Ftest" alt="@playwright/test version" />
   <img src="https://img.shields.io/github/package-json/dependency-version/dativa-lv/lx-testkit/%40axe-core%2Fplaywright?label=axe-core%2Fplaywright" alt="axe-core/playwright version" />
   <img src="https://img.shields.io/github/package-json/packageManager/dativa-lv/lx-testkit?label=package%20manager" alt="Package manager" />
 </p>
