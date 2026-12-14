@@ -1,15 +1,10 @@
-import { BaseComponent } from './BaseComponent.js';
+import { BaseComponent, componentId } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 import { DropDownMenuComponent } from './DropDownMenuComponent.js';
 import { IconComponent } from './IconComponent.js';
 
 export class EmptyStateComponent extends BaseComponent {
   static component = 'lx-empty-state';
-
-  // Inner ids are derived from the component id, which a parent-only lookup does not know
-  async getComponentId() {
-    return this.id ?? this.root.getAttribute('id');
-  }
 
   get #data() {
     return this.root.locator(':scope > .lx-empty-state-data');
@@ -35,7 +30,7 @@ export class EmptyStateComponent extends BaseComponent {
   async getActionsMenu() {
     return new DropDownMenuComponent({
       parent: this.#data,
-      id: `${await this.getComponentId()}-actions-menu`,
+      id: `${await componentId(this)}-actions-menu`,
     });
   }
 }

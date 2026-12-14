@@ -95,6 +95,33 @@ const checkbox = new CheckboxComponent({
 You must always pass a lookup scope (`page` or `parent`).
 If you pass only `page`, then `id` is required.
 
+**From a locator you already have:**
+
+```js
+// `target` is any locator at or inside the component, e.g. page.getByTestId('city')
+const autoComplete = await AutoCompleteComponent.from(target);
+```
+
+Use this when your page objects or helpers already hold locators, for example one that points at
+the native `<input>`. `from()` walks up to the nearest element of that component type
+(`ancestor-or-self`), so the locator can point at the root itself or at anything inside it. When
+components of the same type are nested, the innermost one that contains the locator wins.
+
+`from()` is `async` because it reads the component id from the DOM: parts rendered outside the root
+(poppers, panels) are found by that id. It also works for components the app renders without an
+`id`, because LX/UI generates one for them. Like any Playwright locator, it waits for the element
+to appear and fails with a timeout if no such component contains it.
+
+**From a parent, when you don't know the id:**
+
+```js
+const menu = await DropDownMenuComponent.fromParent(section.getHeader());
+```
+
+`fromParent()` finds the component inside `parent`, like `{ parent }` does, and also reads its id
+from the DOM, so parts found by id (such as the menu panel) work too. Pass `{ directChild: true }`
+to match only a direct child of `parent`.
+
 ## What a component gives you
 
 Each component exposes `get*` methods that return locators for the parts

@@ -1,7 +1,7 @@
 /** @import { Locator } from '@playwright/test' */
-/** @import { DataBlockComponent } from '../DataBlockComponent.js' */
 import { ButtonComponent } from '../ButtonComponent.js';
 import { CheckboxComponent } from '../CheckboxComponent.js';
+import { DataBlockComponent } from '../DataBlockComponent.js';
 import { DropDownMenuComponent } from '../DropDownMenuComponent.js';
 import { RadioButtonComponent } from '../RadioButtonComponent.js';
 import { AppendableListItem } from './AppendableListItem.js';
@@ -91,7 +91,8 @@ export class DataGridListRow extends DataGridRow {
     const item = new AppendableListItem({ parentRoot: listRoot, expandable: true, id: rest.id });
 
     super({ ...rest, root: item.getRoot() });
-    this.#dataBlock = /** @type {DataBlockComponent} */ (item.getContent());
+    // The data block reads its own id when needed, so it can be built in the constructor
+    this.#dataBlock = new DataBlockComponent({ parent: item.getRoot(), directChild: true });
   }
 
   // Cells are the values without their labels, so they read the same as table cells

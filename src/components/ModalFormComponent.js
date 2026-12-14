@@ -1,4 +1,4 @@
-import { BaseComponent } from './BaseComponent.js';
+import { BaseComponent, componentId } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 import { FormComponent } from './FormComponent.js';
 
@@ -7,16 +7,11 @@ import { FormComponent } from './FormComponent.js';
 export class ModalFormComponent extends BaseComponent {
   static component = 'lx-modal-form';
 
-  // Inner ids are derived from the component id, which a parent-only lookup does not know
-  async getComponentId() {
-    return this.id ?? this.root.getAttribute('id');
-  }
-
   async getForm() {
     return new FormComponent({
       page: this.page,
       parent: this.root.locator(':scope > .lx-main'),
-      id: `${await this.getComponentId()}-form`,
+      id: `${await componentId(this)}-form`,
     });
   }
 
@@ -29,7 +24,7 @@ export class ModalFormComponent extends BaseComponent {
   async getCloseButton() {
     return new ButtonComponent({
       parent: (await this.getForm()).getHeaderAdditionalSlot(),
-      id: `${await this.getComponentId()}-close-button`,
+      id: `${await componentId(this)}-close-button`,
     });
   }
 
@@ -45,7 +40,7 @@ export class ModalFormComponent extends BaseComponent {
   async getActionButton({ id }) {
     return new ButtonComponent({
       parent: this.getFooter(),
-      id: `${await this.getComponentId()}-action-${id}`,
+      id: `${await componentId(this)}-action-${id}`,
     });
   }
 }

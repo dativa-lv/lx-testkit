@@ -1,4 +1,4 @@
-import { BaseComponent } from './BaseComponent.js';
+import { BaseComponent, componentId } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 import { EmptyStateComponent } from './EmptyStateComponent.js';
 import { ToolbarComponent } from './ToolbarComponent.js';
@@ -6,11 +6,6 @@ import { FileUploaderItem } from './helpers/FileUploaderItem.js';
 
 export class FileUploaderComponent extends BaseComponent {
   static component = 'lx-file-uploader';
-
-  // Inner ids are derived from the component id, which a parent-only lookup does not know
-  async getComponentId() {
-    return this.id ?? this.root.getAttribute('data-id');
-  }
 
   async getInput() {
     const { readOnly } = await this.getState();
@@ -31,7 +26,7 @@ export class FileUploaderComponent extends BaseComponent {
 
     return new ButtonComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-action-file-upload`,
+      id: `${await componentId(this)}-action-file-upload`,
     });
   }
 
@@ -79,7 +74,7 @@ export class FileUploaderComponent extends BaseComponent {
   }
 
   async getDetailsModal() {
-    const modalId = `${await this.getComponentId()}-info-modal`;
+    const modalId = `${await componentId(this)}-info-modal`;
     const root = this.root.page().locator(`[id="${modalId}"]`);
 
     return {

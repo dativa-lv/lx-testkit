@@ -1,4 +1,4 @@
-import { BaseComponent } from './BaseComponent.js';
+import { BaseComponent, componentId } from './BaseComponent.js';
 import { EmptyValueComponent } from './EmptyValueComponent.js';
 import { IconComponent } from './IconComponent.js';
 import { InfoWrapperComponent } from './InfoWrapperComponent.js';
@@ -8,11 +8,6 @@ const AVATAR_SELECTOR = '.lx-avatar-display, .lx-user-icon-display, .lx-person-i
 
 export class PersonDisplayComponent extends BaseComponent {
   static component = 'lx-person-display';
-
-  // The info wrapper reuses the component id, which a parent-only lookup does not know
-  async getComponentId() {
-    return this.id ?? this.root.getAttribute('data-id');
-  }
 
   getAvatars() {
     return this.root.locator(AVATAR_SELECTOR);
@@ -53,7 +48,7 @@ export class PersonDisplayComponent extends BaseComponent {
     return new InfoWrapperComponent({
       page: this.root.page(),
       parent: this.root,
-      id: await this.getComponentId(),
+      id: await componentId(this),
     });
   }
 }

@@ -102,6 +102,77 @@ const camera = new CameraComponent({ page, id: 'photo' });
 await expect((await camera.getErrorState()).getRoot()).toBeVisible();
 ```
 
+#### `getComponentId()` removed
+
+**Affected components:** `CameraComponent`, `ChatComponent`, `DataBlockComponent`,
+`DataGridComponent`, `DialogComponent`, `FileUploaderComponent`, `ListComponent`,
+`EmptyStateComponent`, `ModalComponent`, `ModalFormComponent`, `PersonDisplayComponent`
+
+- `getComponentId()` — removed. It was a helper for the components' own getters; use `getId()`.
+  `getId()` returns the id the component was built with, so it is `null` for a component built
+  with `{ parent }` alone. When you need the id of such a component, pass its `id` if you know it,
+  or build it with `fromParent()`, which reads the id from the DOM.
+
+**Before:**
+
+```js
+const dataGrid = new DataGridComponent({ parent: section.getRoot() });
+const id = await dataGrid.getComponentId();
+```
+
+**After**, when the id is known:
+
+```js
+const dataGrid = new DataGridComponent({ parent: section.getRoot(), id: 'orders' });
+```
+
+**After**, when the id is generated:
+
+```js
+const dataGrid = await DataGridComponent.fromParent(section.getRoot());
+const id = dataGrid.getId();
+```
+
+#### `FiltersComponent`
+
+**Method changes**
+
+- `getShortlistForm()` — is now async. It reads the shortlist form's generated id, which the form's
+  id-based getters (header, actions, sections, …) need.
+
+**Before:**
+
+```js
+const form = filters.getShortlistForm();
+```
+
+**After:**
+
+```js
+const form = await filters.getShortlistForm();
+```
+
+#### `AppendableListComponent`
+
+**Method changes**
+
+- `getContent()` of the list item — is now async. It reads the generated id of the item's data block
+  or form, which their id-based getters need.
+
+**Before:**
+
+```js
+const item = await appendableList.getItem({ n: 0 });
+await expect(item.getContent().getRoot()).toBeVisible();
+```
+
+**After:**
+
+```js
+const item = await appendableList.getItem({ n: 0 });
+await expect((await item.getContent()).getRoot()).toBeVisible();
+```
+
 #### `@playwright/test` is a peer dependency
 
 Testkit uses the `@playwright/test` installed in your project (`^1.55.0`) instead of its own

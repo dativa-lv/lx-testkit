@@ -1,4 +1,4 @@
-import { BaseComponent } from './BaseComponent.js';
+import { BaseComponent, componentId } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 import { DropDownMenuComponent } from './DropDownMenuComponent.js';
 import { EmptyStateComponent } from './EmptyStateComponent.js';
@@ -13,11 +13,6 @@ import {
 
 export class CameraComponent extends BaseComponent {
   static component = 'lx-camera';
-
-  // Inner ids are derived from the component id, which a parent-only lookup does not know
-  async getComponentId() {
-    return this.id ?? this.root.getAttribute('data-id');
-  }
 
   get #frame() {
     return this.root.locator('.lx-camera-frame');
@@ -44,12 +39,12 @@ export class CameraComponent extends BaseComponent {
   async getToolbar() {
     return new ToolbarComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-toolbar`,
+      id: `${await componentId(this)}-toolbar`,
     });
   }
 
   async #getToolbarActionId(actionId) {
-    return `${await this.getComponentId()}-toolbar-action-${actionId}`;
+    return `${await componentId(this)}-toolbar-action-${actionId}`;
   }
 
   async getSwitchCameraButton() {
@@ -97,14 +92,14 @@ export class CameraComponent extends BaseComponent {
   async getTakePhotoButton() {
     return new ButtonComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-take-photo`,
+      id: `${await componentId(this)}-take-photo`,
     });
   }
 
   async getDeletePhotoButton() {
     return new ButtonComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-delete-photo`,
+      id: `${await componentId(this)}-delete-photo`,
     });
   }
 
@@ -112,7 +107,7 @@ export class CameraComponent extends BaseComponent {
   async getErrorState() {
     return new EmptyStateComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-error-state`,
+      id: `${await componentId(this)}-error-state`,
     });
   }
 

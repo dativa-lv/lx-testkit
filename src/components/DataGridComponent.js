@@ -1,6 +1,6 @@
 import { AppendableListComponent } from './AppendableListComponent.js';
 import { BadgeComponent } from './BadgeComponent.js';
-import { BaseComponent } from './BaseComponent.js';
+import { BaseComponent, componentId } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 import { DropDownMenuComponent } from './DropDownMenuComponent.js';
 import { EmptyStateComponent } from './EmptyStateComponent.js';
@@ -9,11 +9,6 @@ import { DataGridListRow, DataGridTableRow } from './helpers/DataGridRow.js';
 
 export class DataGridComponent extends BaseComponent {
   static component = 'lx-data-grid';
-
-  // Inner ids are derived from the component id, which a parent-only lookup does not know
-  async getComponentId() {
-    return this.id ?? this.root.getAttribute('data-id');
-  }
 
   get #statusbar() {
     return this.root.locator('.lx-data-grid-table-wrapper > .lx-statusbar');
@@ -34,7 +29,7 @@ export class DataGridComponent extends BaseComponent {
   async getToolbar() {
     return new ToolbarComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-toolbar`,
+      id: `${await componentId(this)}-toolbar`,
     });
   }
 
@@ -52,7 +47,7 @@ export class DataGridComponent extends BaseComponent {
   async getSelectionActionsMenu() {
     return new DropDownMenuComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-selection-actions-menu`,
+      id: `${await componentId(this)}-selection-actions-menu`,
     });
   }
 
@@ -97,7 +92,7 @@ export class DataGridComponent extends BaseComponent {
     const { hasSelecting, selectionKind, layout } = await this.getState();
     const rowId = id ?? (await this.#getRowIdAt(n, layout));
     const row = {
-      gridId: await this.getComponentId(),
+      gridId: await componentId(this),
       hasSelecting,
       selectionKind,
       id: rowId,
@@ -134,7 +129,7 @@ export class DataGridComponent extends BaseComponent {
   async getEmptyState() {
     return new EmptyStateComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-empty-state`,
+      id: `${await componentId(this)}-empty-state`,
     });
   }
 
@@ -163,7 +158,7 @@ export class DataGridComponent extends BaseComponent {
   async #getPagingButton(name) {
     return new ButtonComponent({
       parent: this.#statusbar,
-      id: `${await this.getComponentId()}-action-${name}`,
+      id: `${await componentId(this)}-action-${name}`,
     });
   }
 
@@ -171,7 +166,7 @@ export class DataGridComponent extends BaseComponent {
   async getItemsPerPageMenu() {
     return new DropDownMenuComponent({
       parent: this.#statusbar,
-      id: `${await this.getComponentId()}-items-per-page-menu`,
+      id: `${await componentId(this)}-items-per-page-menu`,
     });
   }
 
@@ -180,7 +175,7 @@ export class DataGridComponent extends BaseComponent {
 
     return new ButtonComponent({
       parent: menu.getPanel(),
-      id: `${await this.getComponentId()}-items-per-page-${count}`,
+      id: `${await componentId(this)}-items-per-page-${count}`,
     });
   }
 }

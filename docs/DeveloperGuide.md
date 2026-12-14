@@ -45,7 +45,8 @@ Without `data-id` or `id`, page-level lookup cannot work reliably.
 
 Inner elements that tests target (buttons, empty states, inputs) carry an id derived from the
 component id, as `${id}-<part>` (for example `${id}-empty-state`, `${id}-load-more-button`).
-Getters build these ids from `getComponentId()`, so they work both with and without a known id.
+Getters build these ids from the component id, read from the DOM when not given, so they work both
+with and without a known id.
 Pass the id explicitly in lx/ui instead of relying on a generated one.
 
 ### 3) `data-container` for stable internal containers (when needed)
@@ -120,8 +121,26 @@ getInput() {
 `BaseComponent` also provides inherited methods that wrappers can use directly:
 
 - `getRoot()` - returns the root locator for the component.
-- `getId()` - returns the component id passed in the constructor.
+- `getId()` - returns the component id passed in the constructor, or read from the DOM by `from()`
+  or `fromParent()`. `null` for a wrapper built with `{ parent }` alone.
 - `getState()` - reads and parses `data-state` JSON from the root element.
+
+Every wrapper also inherits two static factories, both async:
+
+- `from(locator)` - resolves the nearest `[data-component]` root of the wrapper's type at or above
+  `locator`, reads its `data-id` or `id`, and returns the wrapper with that root and id.
+- `fromParent(parent, { directChild })` - finds the wrapper's component inside `parent`, like
+  `new MyComponent({ parent })`, and reads its id the same way.
+
+Write `get*` methods so they work for every construction path: build selectors from `this.root`
+and `this.id`, and do not override the constructor. A wrapper built with `{ parent }` alone has no
+`this.id`, so:
+
+- In async methods, derive inner ids from `await componentId(this)` (exported by
+  `BaseComponent.js`, not by the package) instead of `this.id`. It reads the id from the root when
+  the wrapper has none.
+- To return a nested component whose own getters derive ids from its id, and which has no id the
+  parent knows (e.g. a generated one), build it with `await MyComponent.fromParent(...)`.
 
 ## Constructor conventions
 

@@ -1,14 +1,9 @@
-import { BaseComponent } from './BaseComponent.js';
+import { BaseComponent, componentId } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 
 // Rendered in #modals only while open. `kind` 'warning' and 'error' carry role="alertdialog".
 export class DialogComponent extends BaseComponent {
   static component = 'lx-dialog';
-
-  // Inner ids are derived from the component id, which a parent-only lookup does not know
-  async getComponentId() {
-    return this.id ?? this.root.getAttribute('id');
-  }
 
   getHeader() {
     return this.root.locator(':scope > header');
@@ -26,13 +21,13 @@ export class DialogComponent extends BaseComponent {
   async getCloseButton() {
     return new ButtonComponent({
       parent: this.getHeader(),
-      id: `${await this.getComponentId()}-close-button`,
+      id: `${await componentId(this)}-close-button`,
     });
   }
 
   async getDescription() {
     return this.root.locator(
-      `:scope > article.lx-main > [id="${await this.getComponentId()}-description"]`
+      `:scope > article.lx-main > [id="${await componentId(this)}-description"]`
     );
   }
 
@@ -48,7 +43,7 @@ export class DialogComponent extends BaseComponent {
   async getActionButton({ id }) {
     return new ButtonComponent({
       parent: this.getFooter(),
-      id: `${await this.getComponentId()}-action-${id}`,
+      id: `${await componentId(this)}-action-${id}`,
     });
   }
 }

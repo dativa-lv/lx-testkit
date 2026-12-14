@@ -21,8 +21,9 @@ export class FiltersComponent extends ExpanderComponent {
     return this.getWrapper().locator(':scope > .shortlist-wrapper');
   }
 
-  getShortlistForm() {
-    return new FormComponent({ page: this.page, parent: this.getShortlist() });
+  // The shortlist form has a generated id, which its getters need
+  async getShortlistForm() {
+    return FormComponent.fromParent(this.getShortlist());
   }
 
   getSearchButton() {

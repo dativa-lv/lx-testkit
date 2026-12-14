@@ -1,4 +1,4 @@
-import { BaseComponent } from './BaseComponent.js';
+import { BaseComponent, componentId } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 import { DropDownMenuComponent } from './DropDownMenuComponent.js';
 import { LoaderComponent } from './LoaderComponent.js';
@@ -10,11 +10,6 @@ import { ListItem } from './helpers/ListItem.js';
 
 export class ListComponent extends BaseComponent {
   static component = 'lx-list';
-
-  // Inner ids are derived from the component id, which a parent-only lookup does not know
-  async getComponentId() {
-    return this.id ?? this.root.getAttribute('data-id');
-  }
 
   getItems() {
     return this.root.locator('[data-container="list-item"]');
@@ -44,7 +39,7 @@ export class ListComponent extends BaseComponent {
       throw new Error('Group is not available for hasGroups: false');
     }
 
-    const listId = await this.getComponentId();
+    const listId = await componentId(this);
 
     return new ListGroup({ parentRoot: this.root, listId, kind, hasSelecting, selectionKind, id });
   }
@@ -52,7 +47,7 @@ export class ListComponent extends BaseComponent {
   async getToolbar() {
     return new ToolbarComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-toolbar`,
+      id: `${await componentId(this)}-toolbar`,
     });
   }
 
@@ -68,7 +63,7 @@ export class ListComponent extends BaseComponent {
   async getSelectionActionsMenu() {
     return new DropDownMenuComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-selection-actions-menu`,
+      id: `${await componentId(this)}-selection-actions-menu`,
     });
   }
 
@@ -88,21 +83,21 @@ export class ListComponent extends BaseComponent {
   async getEmptyState() {
     return new EmptyStateComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-empty-state`,
+      id: `${await componentId(this)}-empty-state`,
     });
   }
 
   async getNotFoundState() {
     return new EmptyStateComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-not-found`,
+      id: `${await componentId(this)}-not-found`,
     });
   }
 
   async getLoadMoreButton() {
     return new ButtonComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-load-more-button`,
+      id: `${await componentId(this)}-load-more-button`,
     });
   }
 
@@ -113,7 +108,7 @@ export class ListComponent extends BaseComponent {
   async getSkipLink() {
     return new SkipLinkComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-skip-link`,
+      id: `${await componentId(this)}-skip-link`,
     });
   }
 }

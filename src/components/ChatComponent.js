@@ -1,4 +1,4 @@
-import { BaseComponent } from './BaseComponent.js';
+import { BaseComponent, componentId } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 import { EmptyStateComponent } from './EmptyStateComponent.js';
 import { TextAreaComponent } from './TextAreaComponent.js';
@@ -7,11 +7,6 @@ import { ChatTypingIndicator } from './helpers/ChatTypingIndicator.js';
 
 export class ChatComponent extends BaseComponent {
   static component = 'lx-chat';
-
-  // Inner ids are derived from the component id, which a parent-only lookup does not know
-  async getComponentId() {
-    return this.id ?? this.root.getAttribute('data-id');
-  }
 
   // The typing indicator shares `lx-chat-message` but is not in a user group
   getMessages() {
@@ -23,7 +18,7 @@ export class ChatComponent extends BaseComponent {
       throw new Error('ChatMessage requires id or n');
     }
 
-    const chatId = await this.getComponentId();
+    const chatId = await componentId(this);
     const messageId =
       id ?? (await this.getMessages().nth(n).getAttribute('id')).slice(`${chatId}-message-`.length);
 
@@ -31,13 +26,13 @@ export class ChatComponent extends BaseComponent {
   }
 
   async getTypingIndicator() {
-    return new ChatTypingIndicator({ parentRoot: this.root, chatId: await this.getComponentId() });
+    return new ChatTypingIndicator({ parentRoot: this.root, chatId: await componentId(this) });
   }
 
   async getEmptyState() {
     return new EmptyStateComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-empty-state`,
+      id: `${await componentId(this)}-empty-state`,
     });
   }
 
@@ -45,21 +40,21 @@ export class ChatComponent extends BaseComponent {
   async getScrollDownButton() {
     return new ButtonComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-scroll-down`,
+      id: `${await componentId(this)}-scroll-down`,
     });
   }
 
   async getMessageInput() {
     return new TextAreaComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-input`,
+      id: `${await componentId(this)}-input`,
     });
   }
 
   async getSendButton() {
     return new ButtonComponent({
       parent: this.root,
-      id: `${await this.getComponentId()}-toolbar-action-send`,
+      id: `${await componentId(this)}-toolbar-action-send`,
     });
   }
 }

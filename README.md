@@ -62,6 +62,14 @@ test('checkbox can be asserted with stable selectors', async ({ page }) => {
 });
 ```
 
+### From an existing locator
+
+Page objects that already hold locators can build a component from any element at or inside it:
+
+```js
+const autoComplete = await AutoCompleteComponent.from(page.getByTestId('city'));
+```
+
 ### Nested component example
 
 ```js

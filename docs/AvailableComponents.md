@@ -63,7 +63,7 @@ Use `AppendableListComponent` for LX appendable lists.
 - `getItems()` - returns a **locator** matching every rendered list item.
 - `getItem({ id, n })` - returns one list item **wrapper** by item id (the `idAttribute` value) or zero-based index. With virtualization, the item must be rendered. _Async_.
   - `getRoot()` - returns the appendable list item root **locator**.
-  - `getContent()` - returns the item content **component**:
+  - `getContent()` - returns the item content **component**. _Async_.
     - If `expandable` - returns data block **component** (`DataBlockComponent`), which holds the header, the actions and, in its body, the item form. Use its getters for those.
     - Otherwise - returns form **component** (`FormComponent`), which holds the `customItem` slot rows.
   - `getRemoveButton()` - returns the remove button **component** (`ButtonComponent`), not rendered while `readOnly` or for items hidden by `removeVisibleByAttribute` (or, without `expandable`, by `hideRemoveAttribute`). With `expandable` and other actions, the remove action is in the data block actions menu instead (action id `appendableListDelete`).
@@ -142,7 +142,6 @@ Without access, the camera shows the error state.
 **Available methods:**
 
 - `getRoot()` - returns the camera component root **locator**.
-- `getComponentId()` - returns the component id, read from `data-id` when the wrapper was created without one. _Async_.
 - `getFrame()` - returns the camera frame **locator** (carries `lx-disabled` while the stream is starting).
 - `getVideo()` - returns the live video **locator**, shown while there is no photo.
 - `getPhoto()` - returns the taken photo **locator** (`img`).
@@ -187,7 +186,6 @@ width, not the viewport: `size = 'l'` above 900px, `'m'` below.
 **Available methods:**
 
 - `getRoot()` - returns the chat component root **locator**.
-- `getComponentId()` - returns the component id, read from `data-id` when the wrapper was created without one. _Async_.
 - `getMessages()` - returns a **locator** matching every message.
 - `getMessage({ id, n })` - returns one message **wrapper** by message id or zero-based index. _Async_.
   - `getId()` - returns the message id.
@@ -265,7 +263,6 @@ data block are not matched.
 **Available methods:**
 
 - `getRoot()` - returns the data block component root **locator** (carries `lx-data-block-expanded`, `lx-data-block-selected`, `lx-data-block-invalid`, `lx-data-block-disabled` and `lx-data-block-busy`).
-- `getComponentId()` - returns the component id, read from `id` when the wrapper was created without one. _Async_.
 - `getHeader()` - returns the header **locator**, which toggles the block with `expandable` (carries `aria-expanded`). With the `customHeader` slot it holds the slot content instead of the parts below.
 - `getName()` - returns the name **locator**.
 - `getDescription()` - returns the description **locator**.
@@ -298,7 +295,6 @@ instead of the table (`state.layout = 'list'`). The row getters work the same in
 **Available methods:**
 
 - `getRoot()` - returns the data grid component root **locator**.
-- `getComponentId()` - returns the component id, read from `data-id` when the wrapper was created without one. _Async_.
 - `getLabel()` - returns the header label **locator** (`showHeader`).
 - `getDescription()` - returns the header description **locator** (`showHeader`).
 - `getBadge({ id })` - returns one header badge **component** (`BadgeComponent`) by `badgeDefinitions` id.
@@ -393,7 +389,6 @@ The dialog is rendered in `#modals` only while it is open, so look it up from th
 **Available methods:**
 
 - `getRoot()` - returns the dialog component root **locator**.
-- `getComponentId()` - returns the component id, read from `id` when the wrapper was created without one. _Async_.
 - `getHeader()` - returns the header **locator** (holds the illustration, the label and the close button).
 - `getIllustration()` - returns the illustration wrapper **locator** (follows `kind`, or `pictogram` for `kind = 'custom'`).
 - `getLabel()` - returns the label **locator**, rendered with `label`.
@@ -461,7 +456,6 @@ Use `EmptyStateComponent` for LX empty states.
 **Available methods:**
 
 - `getRoot()` - returns the empty state component root **locator**.
-- `getComponentId()` - returns the component id, read from `id` when the wrapper was created without one. _Async_.
 - `getIcon()` - returns the icon **component** (`IconComponent`).
 - `getLabel()` - returns the label **locator**.
 - `getDescription()` - returns the description **locator**.
@@ -514,7 +508,6 @@ page level through the component id.
 **Available methods:**
 
 - `getRoot()` - returns the file uploader component root **locator**.
-- `getComponentId()` - returns the component id, read from `data-id` when the wrapper was created without one. _Async_.
 - `getInput()` - returns the hidden file input **locator** (for `setInputFiles`). Not available for `readOnly`. _Async_.
 - `getUploadButton()` - returns the upload button **component** (`ButtonComponent`), which opens the file chooser. _Async_.
 - `getDropZone()` - returns the drop zone **locator**, which receives the drag-and-drop events. It is not focusable, use `getUploadButton()` for click and keyboard interaction. _Async_.
@@ -553,7 +546,7 @@ work the same way.
 - `getWrapper()` - returns the `lx-filter-wrapper` element **locator**, which also holds the shortlist.
 - `getForm()` - returns the filter form **component** (`FormComponent`) inside the expanded body.
 - `getShortlist()` - returns the shortlist wrapper **locator**, shown while the filter is collapsed.
-- `getShortlistForm()` - returns the shortlist form **component** (`FormComponent`).
+- `getShortlistForm()` - returns the shortlist form **component** (`FormComponent`). _Async_.
 - `getSearchButton()` - returns the search button **component** (`ButtonComponent`) in the body.
 - `getClearButton()` - returns the clear button **component** (`ButtonComponent`) in the body.
 - `getShortlistResetButton()` - returns the reset button **component** (`ButtonComponent`) in the header, shown with `hasShortlistReset`.
@@ -670,7 +663,6 @@ flat list of matches.
 **Available methods:**
 
 - `getRoot()` - returns the list component root **locator**.
-- `getComponentId()` - returns the component id, read from `data-id` when the wrapper was created without one. _Async_.
 - `getItems()` - returns a **locator** matching every rendered item.
 - `getItem({ id, n })` - returns one item **wrapper** by item id or zero-based index. _Async_.
   - `getId()` - returns the item id.
@@ -772,7 +764,6 @@ The modal is rendered in `#modals` only while it is open, so look it up from the
 **Available methods:**
 
 - `getRoot()` - returns the modal component root **locator**.
-- `getComponentId()` - returns the component id, read from `id` when the wrapper was created without one. _Async_.
 - `getHeader()` - returns the header **locator** (holds the label and the close button).
 - `getLabel()` - returns the label **locator**.
 - `getCloseButton()` - returns the close button **component** (`ButtonComponent`), not rendered with `disableClosing`. _Async_.
@@ -798,7 +789,6 @@ form. A single `additional` action is the form's `getAction(id)`; with more, the
 **Available methods:**
 
 - `getRoot()` - returns the modal form component root **locator**.
-- `getComponentId()` - returns the component id, read from `id` when the wrapper was created without one. _Async_.
 - `getForm()` - returns the inner form **component** (`FormComponent`), for the `additional` actions, rows, sections and index of the content. _Async_.
 - `getLabel()` - returns the label **locator** in the form header, which holds the `header` slot when it is used. _Async_.
 - `getCloseButton()` - returns the close button **component** (`ButtonComponent`), not rendered with `disableClosing`. _Async_.
@@ -878,7 +868,6 @@ Use `PersonDisplayComponent` for LX person displays.
 **Available methods:**
 
 - `getRoot()` - returns the person display component root **locator**.
-- `getComponentId()` - returns the component id, read from `data-id` when the wrapper was created without one. _Async_.
 - `getAvatars()` - returns all avatar **locators** (generated avatars, user icons and custom icons).
 - `getAvatar({ n })` - returns one avatar **locator** by zero-based index (defaults to the first).
 - `getInitials({ n })` - returns the initials **locator** of one avatar, for `kind: 'initials'`.

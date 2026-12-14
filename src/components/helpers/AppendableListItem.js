@@ -29,22 +29,20 @@ export class AppendableListItem {
   }
 
   // With `expandable`, a data block with the item form in its body; otherwise the item form. The
-  // form holds the rows of the `customItem` slot.
-  getContent() {
-    return this.expandable
-      ? new DataBlockComponent({ parent: this.root, directChild: true })
-      : new FormComponent({ parent: this.root, directChild: true });
+  // form holds the rows of the `customItem` slot. Both have generated ids, which their getters need.
+  async getContent() {
+    const Content = this.expandable ? DataBlockComponent : FormComponent;
+
+    return Content.fromParent(this.root, { directChild: true });
   }
 
   // With `expandable`, the remove action is a button only while it is the only action, otherwise
   // it is in the data block actions menu
   getRemoveButton() {
-    if (this.expandable) {
-      const dataBlock = /** @type {DataBlockComponent} */ (this.getContent());
-
-      return dataBlock.getActionButton({ id: REMOVE_ACTION_ID });
-    }
-
-    return new ButtonComponent({ parent: this.root.locator('.appendable-list-remove') });
+    return this.expandable
+      ? new DataBlockComponent({ parent: this.root, directChild: true }).getActionButton({
+          id: REMOVE_ACTION_ID,
+        })
+      : new ButtonComponent({ parent: this.root.locator('.appendable-list-remove') });
   }
 }

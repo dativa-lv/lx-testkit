@@ -1,4 +1,4 @@
-import { BaseComponent } from './BaseComponent.js';
+import { BaseComponent, componentId } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 import { CheckboxComponent } from './CheckboxComponent.js';
 import { DropDownMenuComponent } from './DropDownMenuComponent.js';
@@ -10,11 +10,6 @@ import { RadioButtonComponent } from './RadioButtonComponent.js';
 // of another data block are not matched
 export class DataBlockComponent extends BaseComponent {
   static component = 'lx-data-block';
-
-  // The actions menu id is derived from the component id, which a parent-only lookup does not know
-  async getComponentId() {
-    return this.id ?? this.root.getAttribute('id');
-  }
 
   get #block() {
     return this.root.locator(':scope > .lx-data-block');
@@ -90,7 +85,7 @@ export class DataBlockComponent extends BaseComponent {
   async getActionsMenu() {
     return new DropDownMenuComponent({
       parent: this.#actions,
-      id: `${await this.getComponentId()}-actions-menu`,
+      id: `${await componentId(this)}-actions-menu`,
     });
   }
 
