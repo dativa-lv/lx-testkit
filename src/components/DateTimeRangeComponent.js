@@ -1,6 +1,7 @@
-import { BaseComponent } from './BaseComponent.js';
+import { ButtonComponent } from './ButtonComponent.js';
+import { CalendarPickerBase } from './helpers/CalendarPickerBase.js';
 
-export class DateTimeRangeComponent extends BaseComponent {
+export class DateTimeRangeComponent extends CalendarPickerBase {
   static component = 'lx-date-time-range-picker';
 
   getInput(name) {
@@ -25,5 +26,23 @@ export class DateTimeRangeComponent extends BaseComponent {
       default:
         throw new Error(`Unknown name: ${name}`);
     }
+  }
+
+  openCalendar(name = 'from') {
+    return super.openCalendar(name);
+  }
+
+  getMinDateButton() {
+    return new ButtonComponent({
+      parent: this.getCalendarFooter(),
+      id: `${this.id}-min-date-button`,
+    });
+  }
+
+  getMaxDateButton() {
+    return new ButtonComponent({
+      parent: this.getCalendarFooter(),
+      id: `${this.id}-max-date-button`,
+    });
   }
 }

@@ -4,6 +4,7 @@ import { IconComponent } from './IconComponent.js';
 import {
   findHelperIcon,
   findHelperIconWrapper,
+  findHelperInfoWrapper,
   findHelperText,
 } from './helpers/helperTextUtils.js';
 
@@ -40,6 +41,10 @@ export class TextInputComponent extends BaseComponent {
 
   getHelperIcon() {
     return findHelperIcon(this.root);
+  }
+
+  async getHelperInfoWrapper() {
+    return findHelperInfoWrapper(this.getHelperIconWrapper());
   }
 
   getSearchIcon() {

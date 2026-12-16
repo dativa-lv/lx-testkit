@@ -43,4 +43,5 @@ export { TextAreaComponent } from './TextAreaComponent.js';
 export { TextInputComponent } from './TextInputComponent.js';
 export { ToggleComponent } from './ToggleComponent.js';
 export { ToolbarComponent } from './ToolbarComponent.js';
+export { TooltipComponent } from './TooltipComponent.js';
 export { ValuePickerComponent } from './ValuePickerComponent.js';

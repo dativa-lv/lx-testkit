@@ -1,8 +1,7 @@
-import { BaseComponent } from './BaseComponent.js';
-import { ButtonComponent } from './ButtonComponent.js';
-import { isTouchOnly } from './helpers/touch.js';
+import { CalendarPickerBase } from './helpers/CalendarPickerBase.js';
+import { findHelperInfoWrapper } from './helpers/helperTextUtils.js';
 
-export class DateTimePickerComponent extends BaseComponent {
+export class DateTimePickerComponent extends CalendarPickerBase {
   static component = 'lx-date-time-picker';
 
   getInput() {
@@ -17,46 +16,10 @@ export class DateTimePickerComponent extends BaseComponent {
     return this.root.locator('.lx-date-time-picker-wrapper').first();
   }
 
-  async openCalendar() {
-    const input = this.getInput();
-
-    if (!(await isTouchOnly(input.page()))) {
-      await input.press('ArrowDown');
-      return;
-    }
-
-    // press() focuses with a tap there, so send the keyup the picker listens to in the page
-    await input.evaluate((el) => {
-      el.scrollIntoView({ block: 'center' });
-      el.focus();
-      el.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowDown', bubbles: true }));
-    });
-  }
-
-  getCalendarContainer() {
-    return this.page
-      .locator('.lx-dropdown-panel-wrapper.date-picker-type .lx-calendar-container')
-      .first();
-  }
-
   getCalendarPanel() {
     return this.page
       .locator('.popper.fullscreen-popper .lx-dropdown-panel')
       .first();
-  }
-
-  getMonthLayoutButton() {
-    return new ButtonComponent({
-      parent: this.getCalendarContainer(),
-      id: `${this.id}-months-select-button`,
-    });
-  }
-
-  getYearLayoutButton() {
-    return new ButtonComponent({
-      parent: this.getCalendarContainer(),
-      id: `${this.id}-years-select-button`,
-    });
   }
 
   getSelectedDay() {
@@ -71,44 +34,27 @@ export class DateTimePickerComponent extends BaseComponent {
     return this.root.locator('.lx-invalidation-message').first();
   }
 
-  getCalendarHeader() {
-    return this.getCalendarContainer().locator('.lx-calendar-header').first();
-  }
-
-  getCalendarFooter() {
-    return this.getCalendarContainer().locator('.lx-calendar-footer').first();
-  }
-
-  getCalendarWeekday() {
-    return this.getCalendarContainer().locator('.lx-calendar-weekday').first();
-  }
-
-  getCalendarDayWrapper() {
-    return this.getCalendarContainer().locator('.lx-calendar-day-wrapper').first();
-  }
-
+  // A day of the shown month that is not selected
   getCalendarDay() {
     return this.getCalendarContainer()
       .locator('.lx-calendar-day:not(.lx-other-month):not(.lx-selected-day)')
       .first();
   }
 
-  getTimePickerContainer() {
-    return this.getCalendarContainer().locator('.lx-time-picker-container').first();
+  // The calendar or clock icon in the input
+  getModifierIcon() {
+    return this.root.locator('.lx-modifier-icon').first();
   }
 
-  getTimeList() {
-    return this.getCalendarContainer().locator('.lx-time-list-viewport').first();
+  getInvalidationIcon() {
+    return this.root.locator('.lx-invalidation-icon').first();
   }
 
-  getActiveTimeItem() {
-    return this.getCalendarContainer().locator('.lx-time-list-item.lx-active').first();
+  getHelperText() {
+    return this.root.locator('.lx-helper-text');
   }
 
-  getMobileTimeButton() {
-    return new ButtonComponent({
-      parent: this.getCalendarContainer(),
-      id: `${this.id}-mobile-time-selection-button`,
-    });
+  async getHelperInfoWrapper() {
+    return findHelperInfoWrapper(this.root.locator('.lx-input-icon-wrapper'));
   }
 }

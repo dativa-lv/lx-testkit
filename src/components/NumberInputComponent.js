@@ -1,5 +1,6 @@
 import { BaseComponent } from './BaseComponent.js';
 import { TextInputComponent } from './TextInputComponent.js';
+import { findHelperInfoWrapper, findHelperText } from './helpers/helperTextUtils.js';
 
 export class NumberInputComponent extends BaseComponent {
   static component = 'lx-number-input';
@@ -173,5 +174,44 @@ export class NumberInputComponent extends BaseComponent {
       );
     }
     return this.root.locator('[role="status"]');
+  }
+
+  // The filled share of the track, in percent
+  async getFillPercent() {
+    const container = await this.getSliderContainer();
+
+    return parseFloat(
+      await container.evaluate((el) => getComputedStyle(el).getPropertyValue('--fill'))
+    );
+  }
+
+  // Clicks the track at `ratio` of its width, 0 being the start
+  async clickTrackAt(ratio) {
+    const { kind, readOnly } = await this.getState();
+
+    if (readOnly || kind !== 'slider') {
+      throw new Error(`Track is not available for kind: ${kind}, readOnly: ${readOnly}`);
+    }
+
+    const input = await this.getInput();
+    const { x, y, width, height } = await input.evaluate((el) => {
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const rect = el.getBoundingClientRect();
+      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+    });
+
+    await this.root.page().mouse.click(x + width * ratio, y + height / 2);
+  }
+
+  getHelperText() {
+    return findHelperText(this.root);
+  }
+
+  getHelperIconWrapper() {
+    return this.root.locator('.lx-number-input-helper-wrapper');
+  }
+
+  async getHelperInfoWrapper() {
+    return findHelperInfoWrapper(this.getHelperIconWrapper());
   }
 }

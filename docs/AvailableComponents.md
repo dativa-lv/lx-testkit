@@ -46,6 +46,7 @@ Components covered by the test utils:
 - `TextInputComponent`
 - `ToggleComponent`
 - `ToolbarComponent`
+- `TooltipComponent`
 - `ValuePickerComponent`
 
 ---
@@ -340,7 +341,7 @@ Use `DateTimePickerComponent` for LX date time pickers.
 - `getInput()` - returns the underlying date time picker input **locator**.
 - `getInputWrapper()` - returns the input wrapper **locator**.
 - `getDateTimePickerWrapper()` - returns the date time picker wrapper **locator**.
-- `getCalendarContainer()` - returns the open calendar container **locator**.
+- `getCalendarContainer()` - returns this picker's calendar container **locator**, inline or in the open dropdown.
 - `getCalendarPanel()` - returns the open fullscreen calendar panel **locator**.
 - `getMonthLayoutButton()` - returns the calendar month layout toggle **component** (`ButtonComponent`).
 - `getYearLayoutButton()` - returns the calendar year layout toggle **component** (`ButtonComponent`).
@@ -353,12 +354,31 @@ Use `DateTimePickerComponent` for LX date time pickers.
 - `getCalendarDayWrapper()` - returns the first calendar day wrapper **locator**.
 - `getCalendarDay()` - returns the first regular calendar day **locator** (a day in the displayed
   month that is not selected).
+- `getCalendarMonth()` - returns the first calendar month cell **locator**.
+- `getCalendarYear()` - returns the first calendar year cell **locator**.
+- `getCalendarQuarter()` - returns the first calendar quarter cell **locator**.
+- `getClearButton()` - returns the calendar footer clear button **component** (`ButtonComponent`).
 - `getTimePickerContainer()` - returns the calendar time picker container **locator**.
-- `getTimeList()` - returns the calendar time list viewport **locator**.
+- `getTimeList(column)` - returns the calendar time list viewport **locator**; pass `'hours'`, `'minutes'` or `'seconds'` for the scroll window of that column.
+- `getTimeLists()` - returns all calendar time list viewports (one per hours, minutes, seconds column) **locator**.
 - `getActiveTimeItem()` - returns the active time list item **locator**.
 - `openCalendar()` - opens the calendar by pressing `ArrowDown` on the input. On touch-only devices it
   focuses the input and dispatches the `ArrowDown` keyup in the page instead. _Async_.
 - `getMobileTimeButton()` - returns the mobile time selection toggle button **component** (`ButtonComponent`).
+- `getDropdownPanel()` - returns the dropdown panel **locator** around the calendar.
+- `getCalendarDayByNumber(day)` - returns the day cell **locator** of the shown month with that number.
+- `getDisabledCalendarDays()` - returns the out-of-range day cell **locator**s.
+- `getFocusedCalendarCell()` - returns the focused day, month, year or quarter cell **locator**.
+- `getModifierIcon()` - returns the calendar or clock icon **locator** in the input.
+- `getInvalidationIcon()` - returns the invalidation icon **locator**.
+- `getReadOnlyData()` - returns the read-only data **locator**.
+- `getHelperText()` - returns the inline helperText **locator** (`helperTextKind="label"`).
+- `getHelperInfoWrapper()` - returns the helperText info wrapper **component** (`InfoWrapperComponent`) (`helperTextKind="icon"`). _Async_.
+- `getTodayButton()` - returns the today button **component** (`ButtonComponent`) in the calendar.
+- `getTodayCell()` - returns the today day cell **locator** of the shown month.
+- `getCurtain()` - returns the curtain **locator** behind the full-screen calendar sheet (viewport ≤500px).
+- `getManualInputButton()` - returns the "input manually" button **component** (`ButtonComponent`) of the full-screen calendar sheet.
+- `closeCalendar()` - closes the calendar. A full-screen sheet closes through its "input manually" button and the focused input is blurred; a dropdown closes on an outside `pointerdown` and `click` sent to the page body. Waits until the panel is gone. _Async_.
 
 ---
 
@@ -373,6 +393,27 @@ Use `DateTimeRangeComponent` for LX date time range pickers.
 - `getRoot()` - returns the date time range picker component root **locator**.
 - `getInput(name)` - returns the input **locator** by name - `from` or `till`.
 - `getInputWrapper(name)` - returns the input wrapper **locator** by name - `from` or `till`.
+- `openCalendar(name)` - opens the calendar by pressing `ArrowDown` on the `from` (default) or `till` input. On touch-only devices it focuses the input and dispatches the `ArrowDown` keyup in the page instead. _Async_.
+- `closeCalendar(name)` - closes the calendar, like `DateTimePickerComponent.closeCalendar`; pass `'from'` or `'till'` for the legacy kind. _Async_.
+- `getCalendarContainer(name)` - returns the calendar container **locator**; pass `'from'` or `'till'` for the legacy kind, which has two pickers.
+- `getCalendarFooter(name)` - returns the calendar footer **locator**.
+- `getCalendarDay()` - returns the first calendar day **locator**.
+- `getCalendarMonth()` - returns the first calendar month cell **locator**.
+- `getCalendarYear()` - returns the first calendar year cell **locator**.
+- `getCalendarQuarter()` - returns the first calendar quarter cell **locator**.
+- `getClearButton(name)` - returns the calendar footer clear button **component** (`ButtonComponent`). Pass
+  `from` or `till` for the legacy kind, whose two pickers prefix their button ids with the input name.
+- `getMinDateButton()` - returns the calendar footer min date button **component** (`ButtonComponent`).
+- `getMaxDateButton()` - returns the calendar footer max date button **component** (`ButtonComponent`).
+- `getCalendarDayByLabel(label, name)` - returns the day cell **locator** whose aria-label contains `label`, since both shown months have each day number.
+- `getReadOnlyData()` - returns the read-only data **locator**.
+- `getDropdownPanel(name)` - returns the dropdown panel **locator** around the calendar; pass `'from'` or `'till'` for the legacy kind.
+
+Both pickers share their calendar getters (`CalendarPickerBase`), so `DateTimeRangeComponent` also has
+the calendar, layout button, today button, time list, curtain and manual input getters described for
+`DateTimePickerComponent` (for example `getCalendarHeader`, `getCalendarDayByNumber`, `getMonthLayoutButton`,
+`getTodayButton`, `getTimeList` and `getCurtain`). Each takes `name` for the legacy kind, which prefixes
+the calendar ids with `from-` or `till-`; `getTimeList` takes it as its second argument.
 
 ---
 
@@ -420,6 +461,7 @@ look it up at page level through the component id (`id` is required for them).
 - `getActionButton({ id })` - returns one action button **component** (`ButtonComponent`).
 - `getActionToggle({ id })` - returns one toggle action **component** (`ToggleComponent`).
 - `getGroupLabel({ groupId })` - returns the group label **locator** for a `groupDefinitions` group.
+- `getPanelContent()` - returns the inner `.lx-dropdown-panel` **locator**; missing when the menu has no actions and no panel slot.
 
 ---
 
@@ -529,6 +571,13 @@ page level through the component id.
 - `getDetailsModal()` - returns the file details modal **wrapper**. _Async_.
   - `getRoot()` - returns the modal root **locator**.
   - `getCloseButton()` - returns the modal close button **component** (`ButtonComponent`).
+- `getFileNames()` - returns the shown file names, in order. _Async_.
+- `uploadFiles(files)` - sets files on the file input; takes what Playwright `setInputFiles` takes. _Async_.
+- `dispatchDragEvent(type, files)` - dispatches `dragover`, `dragleave` or `drop` with real `File`s (`{ name, mimeType, buffer }`) on the drop zone, or on the root when there is none. _Async_.
+- `getHelperText()` - returns the inline helperText **locator**, rendered after the root (`helperTextKind="label"`).
+- `getHelperIconWrapper()` - returns the helperText icon row **locator**, rendered after the root (`helperTextKind="icon"`).
+- `getHelperInfoWrapper()` - returns the helperText info wrapper **component** (`InfoWrapperComponent`) (`helperTextKind="icon"`). _Async_.
+- Items (`getItem()`) also have `getContainer()` (the bordered item box, which carries the invalid state), `getPreview()` (the preview box, icon or image), `getPreviewImage()` and `getDraftIndicator()`.
 
 ---
 
@@ -856,6 +905,11 @@ returns whatever the current kind renders.
 **Not available for every kind:** the tracks, the range labels and the range belong to the
 slider, the buttons to the stepper. Asking for one on the other kind throws
 a clear error like `Filled track is not available for kind: stepper, readOnly: false`.
+- `getFillPercent()` - returns the filled share of the slider track in percent, from `--fill` (`kind="slider"`). _Async_.
+- `clickTrackAt(ratio)` - clicks the slider track at `ratio` of its width, 0 being the start (`kind="slider"`). _Async_.
+- `getHelperText()` - returns the inline helperText **locator** (`helperTextKind="label"`).
+- `getHelperIconWrapper()` - returns the helperText icon wrapper **locator** (`helperTextKind="icon"`).
+- `getHelperInfoWrapper()` - returns the helperText info wrapper **component** (`InfoWrapperComponent`) (`helperTextKind="icon"`). _Async_.
 
 ---
 
@@ -1049,6 +1103,7 @@ Use `TextInputComponent` for LX text inputs.
 - `getHelperIcon()` - returns the helperText info icon **component** (`IconComponent`) (`helperTextKind="icon"`).
 - `getReadOnlyData()` - returns the read-only data **locator**. _Async_.
 - `getPasswordToggleButton()` - returns the show/hide password toggle button **component** (`ButtonComponent`) for password kind text inputs. _Async_.
+- `getHelperInfoWrapper()` - returns the helperText info wrapper **component** (`InfoWrapperComponent`) (`helperTextKind="icon"`). _Async_.
 
 ---
 
@@ -1092,6 +1147,17 @@ Use `ToolbarComponent` for LX toolbars.
   - `getInput()` - returns the search field **component** (`AutoCompleteComponent`).
   - `getClearButton()` - returns the search field clear button **component** (`ButtonComponent`).
   - `getExpandButton()` - returns the expand button **component** (`ButtonComponent`).
+
+---
+
+### `TooltipComponent`
+
+Use `TooltipComponent` for the panel the `v-tooltip` directive shows. It is shared by the page, so it is created with `{ page }` only.
+
+**Available methods:**
+
+- `getPanel()` - returns the shown tooltip panel **locator** in `#poppers`; missing while no tooltip is shown.
+- `getText()` - returns the tooltip text **locator**.
 
 ---
 

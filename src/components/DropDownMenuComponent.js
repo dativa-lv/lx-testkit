@@ -49,4 +49,9 @@ export class DropDownMenuComponent extends BaseComponent {
   getGroupLabel({ groupId }) {
     return this.getPanel().locator(`.lx-dropdown-menu-group .lx-label[id="${groupId}-group"]`);
   }
+
+  // Missing when the menu has no actions and no panel slot
+  getPanelContent() {
+    return this.getPanel().locator('.lx-dropdown-panel');
+  }
 }

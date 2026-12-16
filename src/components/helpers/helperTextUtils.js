@@ -1,5 +1,6 @@
 /** @import { Locator } from '@playwright/test' */
 import { IconComponent } from '../IconComponent.js';
+import { InfoWrapperComponent } from '../InfoWrapperComponent.js';
 
 // Shared by the components that support `helperText` and `helperTextKind`
 
@@ -17,4 +18,14 @@ export function findHelperIconWrapper(root) {
 /** @param {Locator} root */
 export function findHelperIcon(root) {
   return new IconComponent({ parent: findHelperIconWrapper(root) });
+}
+
+// The panel is teleported and found by the info wrapper id, which is generated
+export async function findHelperInfoWrapper(helperIconWrapper) {
+  const id = await helperIconWrapper
+    .locator('[data-component="lx-info-wrapper"]')
+    .first()
+    .getAttribute('data-id');
+
+  return new InfoWrapperComponent({ page: helperIconWrapper.page(), id });
 }

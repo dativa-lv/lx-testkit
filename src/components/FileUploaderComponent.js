@@ -3,6 +3,7 @@ import { ButtonComponent } from './ButtonComponent.js';
 import { EmptyStateComponent } from './EmptyStateComponent.js';
 import { ToolbarComponent } from './ToolbarComponent.js';
 import { FileUploaderItem } from './helpers/FileUploaderItem.js';
+import { findHelperInfoWrapper } from './helpers/helperTextUtils.js';
 
 export class FileUploaderComponent extends BaseComponent {
   static component = 'lx-file-uploader';
@@ -81,5 +82,72 @@ export class FileUploaderComponent extends BaseComponent {
       getRoot: () => root,
       getCloseButton: () => new ButtonComponent({ parent: root, id: `${modalId}-close-button` }),
     };
+  }
+
+  async getFileNames() {
+    const names = await this.getItems()
+      .locator('.lx-file-name-wrapper .lx-primary')
+      .allTextContents();
+
+    return names.map((name) => name.trim());
+  }
+
+  // `files` takes what Playwright's setInputFiles takes
+  async uploadFiles(files) {
+    await (await this.getInput()).setInputFiles(files);
+  }
+
+  // Dispatches a drag event with real File objects; `files` are { name, mimeType, buffer }, sent
+  // as base64 so binary files arrive intact.
+  // Without a drop zone it goes to the root, to check that drops are ignored there
+  async dispatchDragEvent(type, files = []) {
+    const { draggable, readOnly } = await this.getState();
+    const target = draggable && !readOnly ? await this.getDropZone() : this.root;
+    // One evaluate with no JS handle, as BrowserStack iOS drops the arguments of evaluateHandle
+    await target.evaluate(
+      (el, { eventType, list }) => {
+        const dataTransfer = new DataTransfer();
+        list.forEach(({ name, mimeType, content }) =>
+          dataTransfer.items.add(
+            new File([Uint8Array.from(atob(content), (c) => c.charCodeAt(0))], name, {
+              type: mimeType,
+            })
+          )
+        );
+
+        const init = { bubbles: true, cancelable: true, dataTransfer };
+        let event = typeof DragEvent === 'function' ? new DragEvent(eventType, init) : null;
+        // Some engines ignore `dataTransfer` in the DragEvent init
+        if (event?.dataTransfer !== dataTransfer) {
+          event = new Event(eventType, init);
+          Object.defineProperty(event, 'dataTransfer', { value: dataTransfer });
+        }
+
+        el.dispatchEvent(event);
+      },
+      {
+        eventType: type,
+        list: files.map(({ name, mimeType, buffer }) => ({
+          name,
+          mimeType,
+          content: buffer.toString('base64'),
+        })),
+      }
+    );
+  }
+
+  // Helper text and its icon are rendered after the root, not inside it
+  getHelperText() {
+    return this.root.locator('xpath=following-sibling::*[1][contains(@class, "lx-helper-text")]');
+  }
+
+  getHelperIconWrapper() {
+    return this.root.locator(
+      'xpath=following-sibling::*[1][contains(@class, "lx-helper-info-row")]'
+    );
+  }
+
+  async getHelperInfoWrapper() {
+    return findHelperInfoWrapper(this.getHelperIconWrapper());
   }
 }

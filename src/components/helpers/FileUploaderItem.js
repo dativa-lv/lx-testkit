@@ -19,6 +19,24 @@ export class FileUploaderItem {
     return this.root;
   }
 
+  // The bordered box around the item, which carries the invalid state
+  getContainer() {
+    return this.root.locator('xpath=ancestor::*[contains(@class, "lx-list-item-container")][1]');
+  }
+
+  // The icon or image box; narrow items place the info button over it
+  getPreview() {
+    return this.root.locator('.lx-file-preview');
+  }
+
+  getPreviewImage() {
+    return this.root.locator('.lx-file-preview img');
+  }
+
+  getDraftIndicator() {
+    return this.root.locator('.lx-draft-indicator');
+  }
+
   getName() {
     return this.root.locator('.lx-file-name-wrapper .lx-primary');
   }
