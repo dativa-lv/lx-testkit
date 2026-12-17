@@ -1,6 +1,13 @@
 import { BaseComponent } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
+import { IconComponent } from './IconComponent.js';
+import { LoaderComponent } from './LoaderComponent.js';
 import { AutoCompleteItem } from './helpers/AutoCompleteItem.js';
+import {
+  findHelperIcon,
+  findHelperIconWrapper,
+  findHelperText,
+} from './helpers/helperTextUtils.js';
 
 import {
   ATTEMPT_TIMEOUT,
@@ -27,6 +34,70 @@ export class AutoCompleteComponent extends BaseComponent {
     return this.root.locator('.lx-invalidation-message');
   }
 
+  getInvalidationIconWrapper() {
+    return this.root.locator('.lx-invalidation-icon-wrapper');
+  }
+
+  getInvalidationIcon() {
+    return new IconComponent({ parent: this.getInvalidationIconWrapper() });
+  }
+
+  getHelperText() {
+    return findHelperText(this.root);
+  }
+
+  getHelperIconWrapper() {
+    return findHelperIconWrapper(this.root);
+  }
+
+  getHelperIcon() {
+    return findHelperIcon(this.root);
+  }
+
+  // The chevron, or the search icon for function items and kind="search"
+  getModifierIcon() {
+    return new IconComponent({ parent: this.root.locator('.lx-input-icon-wrapper') });
+  }
+
+  getLoaderWrapper() {
+    return this.root.locator('.lx-autocomplete-loader');
+  }
+
+  getLoader() {
+    return new LoaderComponent({ parent: this.getLoaderWrapper() });
+  }
+
+  getPlaceholder() {
+    return this.root.locator('.lx-input-wrapper > .lx-placeholder');
+  }
+
+  // The selected value shown over the input while it is not being typed in
+  getValue() {
+    return this.root.locator('.lx-input-wrapper > .lx-value');
+  }
+
+  // The element that holds the selected names and truncates them
+  getValueText() {
+    return this.getValue().locator(':scope > div');
+  }
+
+  // Only for mode="new" with an item icon (iconAttribute)
+  getValueIcon() {
+    return new IconComponent({ parent: this.getValue().locator('.lx-autocomplete-item-content') });
+  }
+
+  // Multiple selection only, the tag with the selected count
+  getSelectedCountTag() {
+    return this.root.locator('.lx-input-wrapper > .lx-tag');
+  }
+
+  async getDetailsButton() {
+    return new ButtonComponent({
+      parent: this.root,
+      id: `${await this.getId()}-detailsButton`,
+    });
+  }
+
   async getReadOnlyData() {
     const { readOnly } = await this.getState();
 
@@ -40,10 +111,11 @@ export class AutoCompleteComponent extends BaseComponent {
     );
   }
 
-  getClearButton() {
+  // With multiple selection, the button in the selected count tag
+  async getClearButton() {
     return new ButtonComponent({
       parent: this.root,
-      id: `${this.id}-clearButton`,
+      id: `${await this.getId()}-clearButton`,
     });
   }
 
@@ -97,6 +169,15 @@ export class AutoCompleteComponent extends BaseComponent {
   // query as a search instead of selecting a value
   getSearchFor() {
     return this.getPanel().locator('[role="option"].lx-autocomplete-search-for');
+  }
+
+  // Draws the divider above "search for" with ::before when options are listed
+  getSearchForWrapper() {
+    return this.getPanel().locator('.lx-autocomplete-search-for-wrapper');
+  }
+
+  getSearchForIcon() {
+    return new IconComponent({ parent: this.getSearchFor() });
   }
 
   // Shown when a query matches no options; the minimum query length message has no highlighted

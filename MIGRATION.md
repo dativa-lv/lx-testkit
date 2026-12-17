@@ -59,6 +59,49 @@ await row.getActionToggle({ id: 'edit' }).getRoot().click();
 await (await row.getActionToggle({ id: 'edit' })).getRoot().click();
 ```
 
+#### `AutoCompleteComponent`
+
+**Method changes**
+
+- `getClearButton()` — now _async_. It builds the button id from `getId()`, so a component built
+  with `{ parent }` alone no longer looks for `null-clearButton`. With multiple selection
+  it returns the button in the selected count tag.
+
+**Before:**
+
+```js
+const autoComplete = new AutoCompleteComponent({ page, id: 'country' });
+await autoComplete.getClearButton().getRoot().click();
+```
+
+**After:**
+
+```js
+const autoComplete = new AutoCompleteComponent({ page, id: 'country' });
+await (await autoComplete.getClearButton()).getRoot().click();
+```
+
+#### `ToolbarComponent`
+
+**Method changes**
+
+- `getClearButton()` of the search wrapper from `getSearchWrapper()` — now _async_, as it returns
+  the search field's `getClearButton()`.
+
+**Before:**
+
+```js
+const searchWrapper = await toolbar.getSearchWrapper();
+await searchWrapper.getClearButton().getRoot().click();
+```
+
+**After:**
+
+```js
+const searchWrapper = await toolbar.getSearchWrapper();
+await (await searchWrapper.getClearButton()).getRoot().click();
+```
+
 ## 2.3.16 → 2.3.17
 
 ### Breaking changes

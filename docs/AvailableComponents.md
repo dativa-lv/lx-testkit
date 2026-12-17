@@ -84,18 +84,35 @@ Use `AutoCompleteComponent` for LX auto completes.
 - `getInputWrapper()` - returns the input wrapper **locator**.
 - `getInput()` - returns the underlying input **locator**.
 - `getInvalidationMessage()` - returns the invalidation message **locator**.
+- `getInvalidationIconWrapper()` - returns the invalidation icon wrapper **locator**. Shown with `invalid`, not while `loading`.
+- `getInvalidationIcon()` - returns the invalidation icon **component** (`IconComponent`).
+- `getHelperText()` - returns the helper text **locator** (`helperTextKind = 'label'`). Not shown with `invalid`.
+- `getHelperIconWrapper()` - returns the helper icon wrapper **locator** (`helperTextKind = 'icon'`). Not shown with `invalid` or while `loading`.
+- `getHelperIcon()` - returns the helper icon **component** (`IconComponent`).
+- `getModifierIcon()` - returns the input icon **component** (`IconComponent`): the chevron, or the search icon for function items and `kind = 'search'`. Not shown while `loading`, with `hasDetails` or with a single selected value.
+- `getLoaderWrapper()` - returns the loader wrapper **locator**, shown while `loading`. It holds the loading tooltip.
+- `getLoader()` - returns the loader **component** (`LoaderComponent`), shown while `loading`.
+- `getPlaceholder()` - returns the placeholder **locator**.
+- `getValue()` - returns the selected value **locator**, shown over the input while it is not typed in.
+- `getValueText()` - returns the **locator** of the selected names inside the value, which truncates them.
+- `getValueIcon()` - returns the selected value icon **component** (`IconComponent`). Only for `mode = 'new'` with an item icon (`iconAttribute`).
+- `getSelectedCountTag()` - returns the selected count tag **locator**. Only for `selectionKind = 'multiple'`.
 - `getReadOnlyData()` - returns the read-only data **locator**. _Async_.
-- `getClearButton()` - returns the clear button **component** (`ButtonComponent`).
+- `getClearButton()` - returns the clear button **component** (`ButtonComponent`). With `selectionKind = 'single'` it is shown with a value, not while `loading`; with `selectionKind = 'multiple'` it is the button in the selected count tag. _Async_.
+- `getDetailsButton()` - returns the details button **component** (`ButtonComponent`), shown with `hasDetails`, not while `loading`. _Async_.
 - `getPopper()` - returns the popper **locator**.
 - `getPanel()` - returns the open listbox **locator** (`role="listbox"`) inside `#poppers`.
 - `getItems()` - returns a **locator** matching every value option in the panel, without the select all and "search for" options.
 - `getItem({ id, name, n })` - returns one option **wrapper** by value id, exact label text or zero-based index:
   - `getRoot()` - returns the option root **locator** (carries `aria-selected`).
   - `getLabel()` - returns the visible option label **locator**.
+  - `getIcon()` - returns the option icon **component** (`IconComponent`). Only for `mode = 'new'` with an item icon (`iconAttribute`).
   - `getCheckbox()` - returns the checkbox **component** (`CheckboxComponent`). Only for `selectionKind = 'multiple'`.
   - `getCheckmarkIcon()` - returns the selected checkmark icon **component** (`IconComponent`). Only for `selectionKind = 'single'`.
 - `getSelectAll()` - returns the select all option **locator** (`hasSelectAll`). Only for `selectionKind = 'multiple'`.
 - `getSearchFor()` - returns the "search for" option **locator**, shown while a query is typed. Picking it confirms the query as a search. Only for `kind = 'search'` (`mode = 'new'`).
+- `getSearchForWrapper()` - returns the "search for" option wrapper **locator**. Its `::before` is the divider shown when options are listed.
+- `getSearchForIcon()` - returns the "search for" option icon **component** (`IconComponent`).
 - `getEmptyState()` - returns the empty list state **locator**, shown when the query matches no options. Not shown for `kind = 'search'` (`mode = 'new'`), which offers the "search for" option instead.
 
 **Actions:**
@@ -1273,7 +1290,7 @@ Use `ToolbarComponent` for LX toolbars.
 - `getSearchWrapper()` - returns search **wrapper** for the current toolbar search mode. _Async_.
   - `getRoot()` - returns the search wrapper root **locator**.
   - `getInput()` - returns the search field **component** (`AutoCompleteComponent`).
-  - `getClearButton()` - returns the search field clear button **component** (`ButtonComponent`).
+  - `getClearButton()` - returns the search field clear button **component** (`ButtonComponent`). _Async_.
   - `getExpandButton()` - returns the expand button **component** (`ButtonComponent`).
 
 **Actions:**

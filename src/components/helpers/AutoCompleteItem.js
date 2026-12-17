@@ -27,6 +27,11 @@ export class AutoCompleteItem {
     return new CheckboxComponent({ parent: this.root });
   }
 
+  // Only for mode="new" with an item icon (iconAttribute)
+  getIcon() {
+    return new IconComponent({ parent: this.root.locator('.lx-autocomplete-item-content') });
+  }
+
   // Single selection only, shown on the selected option
   getCheckmarkIcon() {
     // The checkmark class is on the lx-icon element itself, so narrow the root instead of scoping

@@ -134,7 +134,7 @@ export class ToolbarComponent extends BaseComponent {
     return {
       getRoot: () => root,
       getInput: () => input,
-      getClearButton: () => input.getClearButton(),
+      getClearButton: async () => input.getClearButton(),
       getExpandButton: () =>
         new ButtonComponent({ parent: this.root, id: `${id}-search-toggle-button` }),
     };
