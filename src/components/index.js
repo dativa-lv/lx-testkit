@@ -45,4 +45,3 @@ export { ToggleComponent } from './ToggleComponent.js';
 export { ToolbarComponent } from './ToolbarComponent.js';
 export { TooltipComponent } from './TooltipComponent.js';
 export { ValuePickerComponent } from './ValuePickerComponent.js';
-export { LX_UI_PEER_VERSION, checkLxUiVersion, getLxUiVersion } from '../lxUiVersion.js';

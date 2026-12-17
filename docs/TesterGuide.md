@@ -258,28 +258,3 @@ before deciding what to return, e.g., `getItemsWrapper`, `getItem`,
 > Some combinations are intentionally not supported (for example, asking for a
 toolbar on the `dropdown` variant). In those cases the component throws a
 clear error like `Toolbar is not available for variant: dropdown`.
-
-## Checking the lx-ui version
-
-Each testkit release targets one lx-ui version: its `@dativa-lv/lx-ui` peer dependency, exported
-as `LX_UI_PEER_VERSION`. `createLx` sets the lx-ui version the app runs as
-`globalThis.__LX_UI_VERSION__`. `checkLxUiVersion(page)` compares the two. A test environment running
-an older build than your code expects then shows up as a version mismatch, not as failing
-locators.
-
-```js
-import { test } from '@playwright/test';
-import { checkLxUiVersion } from '@dativa-lv/lx-testkit';
-
-test('the app runs the lx-ui version testkit targets', async ({ page }) => {
-  await page.goto('/');
-
-  // Logs a match; warns on a mismatch by default, `strict` throws instead
-  await checkLxUiVersion(page, { strict: true });
-});
-```
-
-It returns `{ lxUiVersion, lxUiPeerVersion, matches }`. `lxUiVersion` is `null` when the page does
-not report a version: `createLx` is not installed, or the app uses an lx-ui release from before
-lx-ui reported its version. That case also counts as a mismatch. To read the version without
-comparing it, use `getLxUiVersion(page)`.
