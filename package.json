@@ -36,7 +36,7 @@
     "@axe-core/playwright": "^4.10.2"
   },
   "peerDependencies": {
-    "@dativa-lv/lx-ui": "2.3.17",
+    "@dativa-lv/lx-ui": "2.3.18",
     "@playwright/test": "^1.55.0"
   },
   "peerDependenciesMeta": {
