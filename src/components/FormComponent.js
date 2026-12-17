@@ -12,7 +12,7 @@ export class FormComponent extends BaseComponent {
   static component = 'lx-form';
 
   getHeader() {
-    return this.root.locator(':scope > .lx-form-grid-header');
+    return this.root.locator(':scope > .lx-form-grid-content > .lx-form-grid-header');
   }
 
   getHeaderTitle() {
@@ -53,7 +53,9 @@ export class FormComponent extends BaseComponent {
   // The `headerAdditional` slot, unrelated to the `additional` actions. It holds whatever the app
   // puts there, e.g. the close button of LxModalForm.
   getHeaderAdditionalSlot() {
-    return this.getHeader().locator(':scope > [data-container="form-header-additional-slot"]');
+    return this.getHeader().locator(
+      ':scope > .lx-form-header-actions > [data-container="form-header-additional-slot"]'
+    );
   }
 
   // Rendered with two or more `additional` actions, or one with a `default` index. Its toggler
@@ -67,7 +69,7 @@ export class FormComponent extends BaseComponent {
   }
 
   getFooter() {
-    return this.root.locator(':scope > .lx-form-grid-footer');
+    return this.root.locator(':scope > .lx-form-grid-content > .lx-form-grid-footer');
   }
 
   getFooterButtonSet() {
@@ -142,6 +144,11 @@ export class FormComponent extends BaseComponent {
 
   getSelectedIndexItems() {
     return this.getIndex().locator('li.lx-selected');
+  }
+
+  // The styled, clickable part of an index item
+  getIndexItemContent(item) {
+    return item.locator(':scope > .lx-index-item');
   }
 
   // indexType 'default' on the narrowest viewports, where the index is a menu in the header.

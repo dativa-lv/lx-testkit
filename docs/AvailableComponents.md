@@ -638,6 +638,7 @@ unless set, so give rows an `id` to look them up by id; otherwise look them up b
 - `getIndexItems()` - returns a **locator** matching every table of contents item.
 - `getIndexItem({ id, n })` - returns the table of contents item **locator** by the `index` item id (the section id) or zero-based index.
 - `getSelectedIndexItems()` - returns a **locator** matching the selected table of contents items (sections in view).
+- `getIndexItemContent(item)` - returns the **locator** of the styled, clickable part of a table of contents item. The selection colors are on this element, not on the item itself.
 - `getIndexMenu()` - returns the header menu **component** (`DropDownMenuComponent`) that holds the table of contents on the narrowest viewports. Without header actions it is a separate menu, otherwise the header actions menu. _Async_.
 - `getIndexMenuItems()` - returns a **locator** matching the table of contents items in the open header menu. The selected one has the `lx-active` class. _Async_.
 - `getTabControl()` - returns the tabs **component** (`TabControlComponent`) for `indexType = 'tabs'`.
