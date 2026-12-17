@@ -1,4 +1,4 @@
-import { BaseComponent, componentId } from './BaseComponent.js';
+import { BaseComponent } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 import { FormComponent } from './FormComponent.js';
 
@@ -11,7 +11,7 @@ export class ModalFormComponent extends BaseComponent {
     return new FormComponent({
       page: this.page,
       parent: this.root.locator(':scope > .lx-main'),
-      id: `${await componentId(this)}-form`,
+      id: `${await this.getId()}-form`,
     });
   }
 
@@ -24,7 +24,7 @@ export class ModalFormComponent extends BaseComponent {
   async getCloseButton() {
     return new ButtonComponent({
       parent: (await this.getForm()).getHeaderAdditionalSlot(),
-      id: `${await componentId(this)}-close-button`,
+      id: `${await this.getId()}-close-button`,
     });
   }
 
@@ -40,7 +40,7 @@ export class ModalFormComponent extends BaseComponent {
   async getActionButton({ id }) {
     return new ButtonComponent({
       parent: this.getFooter(),
-      id: `${await componentId(this)}-action-${id}`,
+      id: `${await this.getId()}-action-${id}`,
     });
   }
 }

@@ -1,4 +1,4 @@
-import { BaseComponent, componentId } from './BaseComponent.js';
+import { BaseComponent } from './BaseComponent.js';
 import { EmptyValueComponent } from './EmptyValueComponent.js';
 import { IconComponent } from './IconComponent.js';
 import { InfoWrapperComponent } from './InfoWrapperComponent.js';
@@ -48,7 +48,7 @@ export class PersonDisplayComponent extends BaseComponent {
     return new InfoWrapperComponent({
       page: this.root.page(),
       parent: this.root,
-      id: await componentId(this),
+      id: await this.getId(),
     });
   }
 }

@@ -7,10 +7,12 @@ components so tests do not rely on fragile CSS/XPath selectors.
 
 ## Core design rules
 
-1. A `*Component` returns locators (or other components), not actions.
+1. A `*Component` returns locators (or other components).
 2. Tests do interactions and assertions (`click`, `fill`, `expect`, etc.).
-3. Prefer stable selectors.
-4. Throw explicit errors for unsupported modes/variants/etc.
+3. The exception: when driving a component correctly depends on LX/UI internals, the component
+   also has an action method for it (see [Action methods](#action-methods)).
+4. Prefer stable selectors.
+5. Throw explicit errors for unsupported modes/variants/etc.
 
 ## Required DOM contract in lx/ui
 
@@ -121,8 +123,9 @@ getInput() {
 `BaseComponent` also provides inherited methods that wrappers can use directly:
 
 - `getRoot()` - returns the root locator for the component.
-- `getId()` - returns the component id passed in the constructor, or read from the DOM by `from()`
-  or `fromParent()`. `null` for a wrapper built with `{ parent }` alone.
+- `getId()` - async. Returns the component id passed in the constructor or read from the DOM
+  by `from()` or `fromParent()`, or for a wrapper built with `{ parent }` alone, the `data-id` or
+  `id` read from its root.
 - `getState()` - reads and parses `data-state` JSON from the root element.
 
 Every wrapper also inherits two static factories, both async:
@@ -136,9 +139,8 @@ Write `get*` methods so they work for every construction path: build selectors f
 and `this.id`, and do not override the constructor. A wrapper built with `{ parent }` alone has no
 `this.id`, so:
 
-- In async methods, derive inner ids from `await componentId(this)` (exported by
-  `BaseComponent.js`, not by the package) instead of `this.id`. It reads the id from the root when
-  the wrapper has none.
+- In async methods, derive inner ids and name the wrapper in error messages with
+  `await this.getId()` instead of `this.id`.
 - To return a nested component whose own getters derive ids from its id, and which has no id the
   parent knows (e.g. a generated one), build it with `await MyComponent.fromParent(...)`.
 
@@ -175,9 +177,12 @@ Do not add extra constructor requirements unless they are truly necessary.
 
 ## Method conventions
 
+These rules are for getters. Action methods have their own rules, see
+[Action methods](#action-methods).
+
 1. Use `get*` names (`getRoot`, `getInput`, `getLabel`, ...).
 2. Keep methods focused on returning one locator/component.
-3. Do not call Playwright actions in component classes.
+3. Do not call Playwright actions in `get*` methods.
 4. Keep methods sync unless state lookup is required.
 
 Use `async` methods only when you need `await this.getState()` to decide which
@@ -192,6 +197,39 @@ When TypeScript cannot infer a type, annotate it with JSDoc. Helper classes that
 `BaseComponent` need `/** @type {Locator} */` on `this.root`; without it, every method built on it
 is typed as `any`. Import Playwright types from `@playwright/test`, never from `playwright` or
 `playwright-core`: consumers' `expect` only accepts locators from their own `@playwright/test`.
+
+## Action methods
+
+Some components are hard to drive correctly without knowing LX/UI internals: a checkbox input is
+visually hidden, a value picker dropdown panel is teleported to `#poppers`, a rotator changes its
+value on every click. For these, the component has action methods (`select()`, `deselect()`,
+`setChecked()`, ...), so the people who change the internals also keep the recipe that drives them
+up to date.
+
+Add an action method only where a plain Playwright action on a getter's locator is not enough.
+When you add one:
+
+1. Build it from the component's own getters and the helpers in `helpers/actions.js`
+   (`retry`, `finalError`, `matching`, `clickElement`, `clickInPage`, `selectOption`,
+   `setItemChecked`, `setCheckedState`, `setExpandedState`, `clickAction`,
+   `setActionChecked`), and for virtualized lists in `helpers/scroll.js` (`scrollUntilRendered`,
+   `revealInView`, etc.). Inside `retry`, throw `finalError()` for an outcome that more attempts cannot
+   change, so the action fails at once.
+   Do not click again once the first click took effect: when the outcome renders slowly, a
+   second click on a toggle undoes it.
+   Read attributes with `readAttribute()`, not `locator.getAttribute()`: on BrowserStack it throws
+   for a missing attribute (such as `aria-disabled` on an enabled element) instead of returning
+   `null`.
+2. Wait on DOM signals (`aria-expanded`, `aria-selected`, `aria-checked`, checked state, panel
+   visibility), never on fixed delays.
+3. End by waiting for the intended outcome, so a failure names the action that did not happen.
+4. Take `{ timeout }` as the last argument.
+5. Throw explicit errors for states the action does not support (`readOnly`, wrong variant).
+6. Say in a comment which LX/UI behavior the method depends on, and update the method in the same
+   release as that behavior.
+7. Do not import `@playwright/test` at runtime (for example `expect`): with a linked testkit it
+   loads a second Playwright copy next to the consumer's. Type imports are fine.
+8. Cover it with an e2e test step that drives the real LX/UI component in a browser.
 
 ## Handling variants and unsupported combinations
 

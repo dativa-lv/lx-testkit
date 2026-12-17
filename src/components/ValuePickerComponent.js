@@ -10,6 +10,9 @@ import { ToolbarComponent } from './ToolbarComponent.js';
 import { AutoCompleteComponent } from './AutoCompleteComponent.js';
 import { ValuePickerDropDown } from './helpers/ValuePickerDropDown.js';
 import { ValuePickerRotator } from './helpers/ValuePickerRotator.js';
+import { RadioButtonComponent } from './RadioButtonComponent.js';
+import { CheckboxComponent } from './CheckboxComponent.js';
+import { setItemChecked } from './helpers/actions.js';
 
 export class ValuePickerComponent extends BaseComponent {
   static component = 'lx-value-picker';
@@ -104,7 +107,7 @@ export class ValuePickerComponent extends BaseComponent {
       throw new Error('DropDown is not available for readOnly: true, use getReadOnlyData()');
     }
 
-    const id = this.id ?? (await this.root.getAttribute('data-id'));
+    const id = await this.getId();
 
     if (hasSearch) {
       return new AutoCompleteComponent({ parent: this.root, id });
@@ -124,12 +127,128 @@ export class ValuePickerComponent extends BaseComponent {
       throw new Error('Rotator is not available for readOnly: true, use getReadOnlyData()');
     }
 
-    const id = this.id ?? (await this.root.getAttribute('data-id'));
+    const id = await this.getId();
     // The rotator does not pass an id to its drop down menu, so read the generated one
     const menuId = await this.root
       .locator('[data-component="lx-drop-down-menu"]')
       .getAttribute('data-id');
 
     return new ValuePickerRotator({ parentRoot: this.root, id, menuId });
+  }
+
+  /**
+   * Selects a value by value id or index (as `getItem({ n })` counts the items), and waits until
+   * it is selected. Dropdown variants open the panel first; for `selectionKind = 'single'` they
+   * wait until it closes again.
+   *
+   * @param {{ id?: string, n?: number }} item
+   * @param {{ timeout?: number }} [options]
+   */
+  async select({ id = null, n = null } = {}, { timeout } = {}) {
+    await this.#setSelected({ id, n }, true, timeout);
+  }
+
+  /**
+   * Deselects a value by value id or index, and waits until it is deselected. Only for
+   * `selectionKind = 'multiple'`.
+   *
+   * @param {{ id?: string, n?: number }} item
+   * @param {{ timeout?: number }} [options]
+   */
+  async deselect({ id = null, n = null } = {}, { timeout } = {}) {
+    const { selectionKind } = await this.getState();
+
+    if (selectionKind !== 'multiple') {
+      throw new Error(`deselect is not available for selectionKind: ${selectionKind}`);
+    }
+
+    await this.#setSelected({ id, n }, false, timeout);
+  }
+
+  async #setSelected({ id, n }, selected, timeout) {
+    const action = selected ? 'select' : 'deselect';
+    const { variant, selectionKind, readOnly } = await this.getState();
+
+    if (readOnly) {
+      throw new Error(`${action} is not available for readOnly: true, use getReadOnlyData()`);
+    }
+
+    if (id === null && typeof n !== 'number') {
+      throw new Error(`${action} requires id or n`);
+    }
+
+    switch (variant) {
+      case 'dropdown':
+      case 'dropdown-custom': {
+        // An auto complete with `hasSearch`, which selects the same way
+        const dropDown = await this.getDropDown();
+
+        if (selected) {
+          await dropDown.select({ id, n }, { timeout });
+        } else {
+          await dropDown.deselect({ id, n }, { timeout });
+        }
+        return;
+      }
+      case 'rotator':
+      case 'rotator-custom':
+        await (await this.getRotator()).select({ id, n }, { timeout });
+        return;
+      case 'default':
+      case 'default-custom':
+      case 'horizontal':
+      case 'horizontal-custom': {
+        const input = await this.#getItemInput({ id, n, selectionKind });
+
+        if (selected) {
+          await input.check({ timeout });
+        } else {
+          await /** @type {CheckboxComponent} */ (input).uncheck({ timeout });
+        }
+        return;
+      }
+      case 'indicator':
+      case 'tags':
+      case 'tags-custom':
+      case 'tiles':
+      case 'tiles-custom':
+        await setItemChecked({
+          item: await this.#getCheckableItem({ id, n }),
+          checked: selected,
+          timeout,
+          message: `ValuePickerComponent "${await this.getId()}" did not ${action} ${
+            JSON.stringify({ id, n })
+          }`,
+        });
+        return;
+      default:
+        throw new Error(`Unknown variant: ${variant}`);
+    }
+  }
+
+  // Default and horizontal items hold a radio button or checkbox with the id
+  // `<pickerId>-item-<valueId>`
+  async #getItemInput({ id, n, selectionKind }) {
+    const parent = id === null ? (await this.getItem({ n })).getRoot() : this.root;
+    const itemId = id === null ? null : `${await this.getId()}-item-${id}`;
+
+    switch (selectionKind) {
+      case 'single':
+        return new RadioButtonComponent({ parent, id: itemId });
+      case 'multiple':
+        return new CheckboxComponent({ parent, id: itemId });
+      default:
+        throw new Error(`Unknown selectionKind: ${selectionKind}`);
+    }
+  }
+
+  // Indicator, tag and tile items are `role="radio"` / `role="checkbox"` elements with the id
+  // `<pickerId>-item-<valueId>`
+  async #getCheckableItem({ id, n }) {
+    if (id === null) {
+      return (await this.getItem({ n })).getRoot();
+    }
+
+    return this.root.locator(`[id="${await this.getId()}-item-${id}"]`);
   }
 }

@@ -1,11 +1,22 @@
 import { AppendableListComponent } from './AppendableListComponent.js';
 import { BadgeComponent } from './BadgeComponent.js';
-import { BaseComponent, componentId } from './BaseComponent.js';
+import { BaseComponent } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 import { DropDownMenuComponent } from './DropDownMenuComponent.js';
 import { EmptyStateComponent } from './EmptyStateComponent.js';
 import { ToolbarComponent } from './ToolbarComponent.js';
 import { DataGridListRow, DataGridTableRow } from './helpers/DataGridRow.js';
+import {
+  ATTEMPT_TIMEOUT,
+  DEFAULT_ACTION_TIMEOUT,
+  clickInPage,
+  matching,
+  readAttribute,
+  retry,
+} from './helpers/actions.js';
+import { revealInView, scrollUntilRendered } from './helpers/scroll.js';
+
+const SORT_DIRECTIONS = { asc: 'ascending', desc: 'descending', none: 'none' };
 
 export class DataGridComponent extends BaseComponent {
   static component = 'lx-data-grid';
@@ -29,7 +40,7 @@ export class DataGridComponent extends BaseComponent {
   async getToolbar() {
     return new ToolbarComponent({
       parent: this.root,
-      id: `${await componentId(this)}-toolbar`,
+      id: `${await this.getId()}-toolbar`,
     });
   }
 
@@ -47,7 +58,7 @@ export class DataGridComponent extends BaseComponent {
   async getSelectionActionsMenu() {
     return new DropDownMenuComponent({
       parent: this.root,
-      id: `${await componentId(this)}-selection-actions-menu`,
+      id: `${await this.getId()}-selection-actions-menu`,
     });
   }
 
@@ -92,7 +103,7 @@ export class DataGridComponent extends BaseComponent {
     const { hasSelecting, selectionKind, layout } = await this.getState();
     const rowId = id ?? (await this.#getRowIdAt(n, layout));
     const row = {
-      gridId: await componentId(this),
+      gridId: await this.getId(),
       hasSelecting,
       selectionKind,
       id: rowId,
@@ -126,10 +137,159 @@ export class DataGridComponent extends BaseComponent {
     return id.replace(/^row-/, '');
   }
 
+  /**
+   * Scrolls the row into view and returns it. Virtualized grids render only the rows around the
+   * scrolled area, so a row further down is not in the DOM until the grid is scrolled to it: by
+   * index the grid scrolls to the row's estimated position, by id it scrolls down from the top
+   * until the row renders.
+   *
+   * @param {{ id?: string, n?: number }} row
+   * @param {{ timeout?: number }} [options]
+   */
+  async scrollToRow({ id = null, n = null } = {}, { timeout = DEFAULT_ACTION_TIMEOUT } = {}) {
+    if (id === null && typeof n !== 'number') {
+      throw new Error('scrollToRow requires id or n');
+    }
+
+    const { layout } = await this.getState();
+    const content =
+      layout === 'list' ? this.#list.getRoot() : this.root.locator('.lx-grid-content').first();
+    const rows =
+      layout === 'list'
+        ? content.locator('.lx-appendable-list-item')
+        : content.locator(':scope > [role="row"]');
+    const target =
+      n !== null
+        ? rows.and(content.page().locator(`[data-index="${n}"]`))
+        : rows.and(
+            content.page().locator(layout === 'list' ? `[data-id="${id}"]` : `[id="row-${id}"]`)
+          );
+    const virtualized = await content.evaluate(
+      (el) =>
+        el.classList.contains('lx-grid-content-virtualized') ||
+        el.classList.contains('lx-appendable-list-virtualized')
+    );
+    const message = `DataGridComponent "${await this.getId()}" could not scroll to ${
+      JSON.stringify({ id, n })
+    }`;
+
+    if (!virtualized) {
+      return this.#revealRow({ id, n, row: n === null ? target : rows.nth(n), timeout, message });
+    }
+
+    await scrollUntilRendered({
+      content,
+      target,
+      index: n,
+      missing: 'the row is not in the grid',
+      timeout,
+      message,
+    });
+
+    return this.#revealRow({ id, n, row: target, timeout, message });
+  }
+
+  async #revealRow({ id, n, row, timeout, message }) {
+    await revealInView({ target: row, missing: 'the row is not in the grid', timeout, message });
+
+    return this.getRow({ id, n });
+  }
+
+  /**
+   * Scrolls to the row and checks its selection checkbox (`selectionKind = 'multiple'`) or radio
+   * button (`selectionKind = 'single'`).
+   *
+   * @param {{ id?: string, n?: number }} row
+   * @param {{ timeout?: number }} [options]
+   */
+  async selectRow({ id = null, n = null } = {}, { timeout } = {}) {
+    const row = await this.scrollToRow({ id, n }, { timeout });
+
+    await row.getSelectionControl().check({ timeout });
+  }
+
+  /**
+   * Scrolls to the row and unchecks its selection checkbox. Only for `selectionKind = 'multiple'`.
+   *
+   * @param {{ id?: string, n?: number }} row
+   * @param {{ timeout?: number }} [options]
+   */
+  async deselectRow({ id = null, n = null } = {}, { timeout } = {}) {
+    const { selectionKind } = await this.getState();
+
+    if (selectionKind !== 'multiple') {
+      throw new Error(`deselectRow is not available for selectionKind: ${selectionKind}`);
+    }
+
+    const row = await this.scrollToRow({ id, n }, { timeout });
+    const checkbox = /** @type {import('./CheckboxComponent.js').CheckboxComponent} */ (
+      row.getSelectionControl()
+    );
+
+    await checkbox.uncheck({ timeout });
+  }
+
+  /**
+   * Sorts the grid by a column. A sort button click cycles the column through ascending,
+   * descending and unsorted, and resets the other columns, so it clicks until the column's
+   * `aria-sort` matches. Only for `layout = 'table'` with `hasSorting`.
+   *
+   * @param {{ colId: string, direction?: 'asc' | 'desc' | 'none' }} sorting
+   * @param {{ timeout?: number }} [options]
+   */
+  async sortBy({ colId, direction = 'asc' }, { timeout } = {}) {
+    const ariaSort = SORT_DIRECTIONS[direction];
+
+    if (!ariaSort) {
+      throw new Error(`Unknown sort direction: ${direction}`);
+    }
+
+    const { layout } = await this.getState();
+
+    if (layout !== 'table') {
+      throw new Error(`sortBy is not available for layout: ${layout}`);
+    }
+
+    const header = this.getColumnHeader({ id: colId });
+    const button = this.getSortButton({ id: colId });
+    const message = `DataGridComponent "${await this.getId()}" did not sort "${colId}" ${
+      direction
+    }`;
+
+    try {
+      await header.waitFor({ state: 'attached', timeout: timeout ?? DEFAULT_ACTION_TIMEOUT });
+    } catch (error) {
+      throw new Error(`${message}: the column is not in the grid`, { cause: error });
+    }
+
+    if ((await button.count()) === 0) {
+      throw new Error(`${message}: the column cannot be sorted (hasSorting: false)`);
+    }
+
+    await retry(
+      async () => {
+        const before = await readAttribute(header, 'aria-sort');
+
+        if (before === ariaSort) {
+          return;
+        }
+
+        // The sticky header copy can cover the header, so the click is dispatched in the page
+        await clickInPage(button);
+        await matching(header, `:not([aria-sort="${before}"])`).waitFor({
+          state: 'attached',
+          timeout: ATTEMPT_TIMEOUT,
+        });
+        throw new Error(`the column is not sorted ${direction} yet`);
+      },
+      { timeout, message }
+    );
+  }
+
   async getEmptyState() {
     return new EmptyStateComponent({
       parent: this.root,
-      id: `${await componentId(this)}-empty-state`,
+      id: `${await this.getId()}-empty-state`,
     });
   }
 
@@ -158,7 +318,7 @@ export class DataGridComponent extends BaseComponent {
   async #getPagingButton(name) {
     return new ButtonComponent({
       parent: this.#statusbar,
-      id: `${await componentId(this)}-action-${name}`,
+      id: `${await this.getId()}-action-${name}`,
     });
   }
 
@@ -166,7 +326,7 @@ export class DataGridComponent extends BaseComponent {
   async getItemsPerPageMenu() {
     return new DropDownMenuComponent({
       parent: this.#statusbar,
-      id: `${await componentId(this)}-items-per-page-menu`,
+      id: `${await this.getId()}-items-per-page-menu`,
     });
   }
 
@@ -175,7 +335,7 @@ export class DataGridComponent extends BaseComponent {
 
     return new ButtonComponent({
       parent: menu.getPanel(),
-      id: `${await componentId(this)}-items-per-page-${count}`,
+      id: `${await this.getId()}-items-per-page-${count}`,
     });
   }
 }

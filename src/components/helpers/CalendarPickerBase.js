@@ -1,10 +1,63 @@
+/** @import { Locator } from '@playwright/test' */
 import { BaseComponent } from '../BaseComponent.js';
 import { ButtonComponent } from '../ButtonComponent.js';
+import { findHelperInfoWrapper } from './helperTextUtils.js';
 import { isTouchOnly } from './touch.js';
 
-// Calendar getters shared by DateTimePickerComponent and DateTimeRangeComponent. `name` is
+// Getters shared by DateTimePickerComponent and DateTimeRangeComponent. `name` is
 // 'from' or 'till' for the legacy range, which is two pickers with prefixed ids
 export class CalendarPickerBase extends BaseComponent {
+  /**
+   * Each picker finds its own input.
+   *
+   * @param {string | null} [_name]
+   * @returns {Locator}
+   */
+  getInput(_name = null) {
+    throw new Error(`${this.constructor.name} must implement getInput()`);
+  }
+
+  /**
+   * Each picker finds its own input wrapper.
+   *
+   * @param {string | null} [_name]
+   * @returns {Locator}
+   */
+  getInputWrapper(_name = null) {
+    throw new Error(`${this.constructor.name} must implement getInputWrapper()`);
+  }
+
+  getDateTimePickerWrapper() {
+    return this.root.locator('.lx-date-time-picker-wrapper').first();
+  }
+
+  // Each input of a range has its own icon
+  #getIconScope(name) {
+    return name ? this.getInputWrapper(name) : this.root;
+  }
+
+  // The calendar or clock icon in the input
+  getModifierIcon(name = null) {
+    return this.#getIconScope(name).locator('.lx-modifier-icon').first();
+  }
+
+  getInvalidationIcon(name = null) {
+    return this.#getIconScope(name).locator('.lx-invalidation-icon').first();
+  }
+
+  async getHelperInfoWrapper(name = null) {
+    return findHelperInfoWrapper(this.#getIconScope(name).locator('.lx-input-icon-wrapper'));
+  }
+
+  // The inputs of the legacy range also have their own texts, which only screen readers get
+  getInvalidationMessage() {
+    return this.root.locator('.lx-invalidation-message:not(.lx-invisible)').first();
+  }
+
+  getHelperText() {
+    return this.root.locator('.lx-helper-text:not(.lx-invisible)');
+  }
+
   // Calendar ids are built from the picker's id, which the legacy range prefixes with its name
   getPrefixedId(name = null) {
     return `${name ? `${name}-` : ''}${this.id}`;
@@ -14,17 +67,9 @@ export class CalendarPickerBase extends BaseComponent {
     return `${this.getPrefixedId(name)}-calendar`;
   }
 
-  // Implemented by the subclasses
-  /**
-   * @param {string | null} [name]
-   * @returns {import('@playwright/test').Locator}
-   */
-  getInput(name = null) {
-    throw new Error('getInput is not implemented');
-  }
-
   async openCalendar(name = null) {
-    const input = this.getInput(name);
+    const picker = await this.withId();
+    const input = picker.getInput(name);
 
     if (!(await isTouchOnly(input.page()))) {
       await input.press('ArrowDown');
@@ -43,12 +88,15 @@ export class CalendarPickerBase extends BaseComponent {
   // closes on an outside pointerdown and click, sent to the body in the page, since a tap on real
   // touch devices misses a target scrolled out of view
   async closeCalendar(name = null) {
-    const manualButton = this.getManualInputButton(name).getRoot();
+    const picker = await this.withId();
+    const manualButton = picker.getManualInputButton(name).getRoot();
 
     if (await manualButton.isVisible()) {
       await manualButton.click();
-      await this.getDropdownPanel(name).waitFor({ state: 'detached' });
-      await this.root.evaluate(() => /** @type {HTMLElement} */ (document.activeElement)?.blur());
+      await picker.getDropdownPanel(name).waitFor({ state: 'detached' });
+      await this.root.evaluate(() =>
+        /** @type {HTMLElement | null} */ (document.activeElement)?.blur()
+      );
       return;
     }
 
@@ -56,7 +104,7 @@ export class CalendarPickerBase extends BaseComponent {
       document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
       document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     });
-    await this.getDropdownPanel(name).waitFor({ state: 'detached' });
+    await picker.getDropdownPanel(name).waitFor({ state: 'detached' });
   }
 
   // Shown in the handle of the mobile bottom sheet

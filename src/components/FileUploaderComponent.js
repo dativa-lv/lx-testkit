@@ -1,4 +1,4 @@
-import { BaseComponent, componentId } from './BaseComponent.js';
+import { BaseComponent } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 import { EmptyStateComponent } from './EmptyStateComponent.js';
 import { ToolbarComponent } from './ToolbarComponent.js';
@@ -27,7 +27,7 @@ export class FileUploaderComponent extends BaseComponent {
 
     return new ButtonComponent({
       parent: this.root,
-      id: `${await componentId(this)}-action-file-upload`,
+      id: `${await this.getId()}-action-file-upload`,
     });
   }
 
@@ -75,7 +75,7 @@ export class FileUploaderComponent extends BaseComponent {
   }
 
   async getDetailsModal() {
-    const modalId = `${await componentId(this)}-info-modal`;
+    const modalId = `${await this.getId()}-info-modal`;
     const root = this.root.page().locator(`[id="${modalId}"]`);
 
     return {

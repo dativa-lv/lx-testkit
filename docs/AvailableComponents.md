@@ -57,7 +57,7 @@ Use `AppendableListComponent` for LX appendable lists.
 
 **Component selector (data-component):** `lx-appendable-list`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the appendable list component root **locator**.
 - `getItemsWrapper()` - returns the items wrapper **locator** (the element with `role="list"`).
@@ -78,7 +78,7 @@ Use `AutoCompleteComponent` for LX auto completes.
 
 **Component selector (data-component):** `lx-auto-complete`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the auto complete component root **locator**.
 - `getInputWrapper()` - returns the input wrapper **locator**.
@@ -98,6 +98,14 @@ Use `AutoCompleteComponent` for LX auto completes.
 - `getSearchFor()` - returns the "search for" option **locator**, shown while a query is typed. Picking it confirms the query as a search. Only for `kind = 'search'` (`mode = 'new'`).
 - `getEmptyState()` - returns the empty list state **locator**, shown when the query matches no options. Not shown for `kind = 'search'` (`mode = 'new'`), which offers the "search for" option instead.
 
+**Actions:**
+
+- `open({ timeout })` - opens the panel, if it is not open yet, and waits until it is shown. Rejects for a disabled or read-only auto complete, and for `kind = 'search'` without items, which has no panel. _Async_.
+- `close({ timeout })` - closes the panel, if it is open. _Async_.
+- `search(query, { timeout })` - opens the panel and types the query. Does not wait for the results: wait for the expected option or for `getEmptyState()`. _Async_.
+- `select({ id, name, n }, { query, timeout })` - opens the panel and selects an option by value id, exact label text or zero-based index. Pass `query` to type it first, for options that are loaded by a search (then use `id` or `name`). For `selectionKind = 'single'` it waits until the panel closes; for `selectionKind = 'multiple'` it leaves the panel open. _Async_.
+- `deselect({ id, name, n }, { query, timeout })` - deselects an option the same way. Only for `selectionKind = 'multiple'`. _Async_.
+
 ---
 
 ### `BadgeComponent`
@@ -106,7 +114,7 @@ Use `BadgeComponent` for LX badges.
 
 **Component selector (data-component):** `lx-badge`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the badge component root **locator**.
 - `getText()` - returns the badge text **locator**.
@@ -120,7 +128,7 @@ Use `ButtonComponent` for LX buttons.
 
 **Component selector (data-component):** `lx-button`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the button component root **locator**.
 - `getLabel()` - returns the visible label **locator**.
@@ -140,7 +148,7 @@ The camera needs a video device and camera permission. In Playwright, grant the 
 and launch Chromium with `--use-fake-ui-for-media-stream` and `--use-fake-device-for-media-stream`.
 Without access, the camera shows the error state.
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the camera component root **locator**.
 - `getFrame()` - returns the camera frame **locator** (carries `lx-disabled` while the stream is starting).
@@ -166,7 +174,7 @@ Use `CardComponent` for LX cards.
 
 **Component selector (data-component):** `lx-card`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the card component root **locator**.
 - `getFront()` - returns the front face **locator**.
@@ -184,12 +192,12 @@ Use `ChatComponent` for LX chats.
 Messages are looked up by the message id (the `items` entry `id`). The chat layout follows its own
 width, not the viewport: `size = 'l'` above 900px, `'m'` below.
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the chat component root **locator**.
 - `getMessages()` - returns a **locator** matching every message.
 - `getMessage({ id, n })` - returns one message **wrapper** by message id or zero-based index. _Async_.
-  - `getId()` - returns the message id.
+  - `getId()` - returns the message id. _Async_.
   - `getRoot()` - returns the message root **locator**.
   - `getUserGroup()` - returns the **locator** of the group the message is in (messages of one user and day, carries `lx-chat-user-me` and `lx-chat-user-ai`).
   - `getHeader()` - returns the person header **locator** (name and time), shown at the start of a group or for every message without `messageGrouping`.
@@ -203,11 +211,15 @@ width, not the viewport: `size = 'l'` above 900px, `'m'` below.
   - `getInvalidationMessage()` - returns the invalidation message **locator** (`invalidationMessage`).
   - `getActionButton({ id })` - returns a `messageActionDefinitions` button **component** (`ButtonComponent`), rendered when one action is visible.
   - `getActionsMenu()` - returns the actions **component** (`DropDownMenuComponent`), rendered when more actions are visible. _Async_.
+  - `clickAction({ id }, { timeout })` - clicks a message action by id, as a button or through the actions menu, whichever the component renders. Rejects for a disabled action, a toggle action (use `setActionChecked`) or one that is not rendered. _Async_.
+  - `setActionChecked({ id }, checked, { timeout })` - switches a toggle message action (`kind = 'toggle'`) on or off through the actions menu. Actions shown as buttons render a toggle action as a button, so the method rejects for them, as for a disabled action or one that is not rendered. _Async_.
 - `getTypingIndicator()` - returns the typing indicator **wrapper**, shown while `typing` is on. _Async_.
   - `getRoot()` - returns the typing indicator root **locator**.
   - `getStatusText()` - returns the status **locator** (`typingUsers` names and the status text).
   - `getActionButton({ id })` - returns a `typingActionDefinitions` button **component** (`ButtonComponent`), rendered when one action is visible.
   - `getActionsMenu()` - returns the actions **component** (`DropDownMenuComponent`), rendered when more actions are visible. _Async_.
+  - `clickAction({ id }, { timeout })` - clicks a typing indicator action by id, as a button or through the actions menu, whichever the component renders. Rejects for a disabled action, a toggle action (use `setActionChecked`) or one that is not rendered. _Async_.
+  - `setActionChecked({ id }, checked, { timeout })` - switches a toggle typing indicator action (`kind = 'toggle'`) on or off through the actions menu. Actions shown as buttons render a toggle action as a button, so the method rejects for them, as for a disabled action or one that is not rendered. _Async_.
 - `getEmptyState()` - returns the empty state **component** (`EmptyStateComponent`), shown without messages and typing. _Async_.
 - `getScrollDownButton()` - returns the scroll to latest messages button **component** (`ButtonComponent`), shown while the list is scrolled up. _Async_.
 - `getMessageInput()` - returns the message input **component** (`TextAreaComponent`). Enter sends, Shift+Enter adds a new line. _Async_.
@@ -221,7 +233,7 @@ Use `CheckboxComponent` for LX checkboxes.
 
 **Component selector (data-component):** `lx-checkbox`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the checkbox component root **locator**.
 - `getInput()` - returns the underlying checkbox input **locator**.
@@ -232,6 +244,11 @@ Use `CheckboxComponent` for LX checkboxes.
 - `getThumbIcon()` - returns the checkbox thumb icon **locator**.
 - `getInvalidationMessage()` - returns the invalidation message **locator**.
 
+**Actions:**
+
+- `setChecked(checked, { timeout })` - checks or unchecks the checkbox by clicking its visual box, and waits until the input has that state. The native input is visually hidden, so Playwright's `check()` on it can fail the actionability checks. Rejects for a disabled checkbox. _Async_.
+- `check({ timeout })` / `uncheck({ timeout })` - shorthands for `setChecked(true)` / `setChecked(false)`. _Async_.
+
 ---
 
 ### `ContentSwitcherComponent`
@@ -240,7 +257,7 @@ Use `ContentSwitcherComponent` for LX content switchers.
 
 **Component selector (data-component):** `lx-content-switcher`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the content switcher component root **locator**.
 - `getItem({ id, n })` - returns one content switcher item **wrapper** by item id or zero-based index.
@@ -261,7 +278,7 @@ Use `DataBlockComponent` for LX data blocks.
 Inner parts are looked up through direct children, so data blocks nested in the content of another
 data block are not matched.
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the data block component root **locator** (carries `lx-data-block-expanded`, `lx-data-block-selected`, `lx-data-block-invalid`, `lx-data-block-disabled` and `lx-data-block-busy`).
 - `getHeader()` - returns the header **locator**, which toggles the block with `expandable` (carries `aria-expanded`). With the `customHeader` slot it holds the slot content instead of the parts below.
@@ -278,6 +295,13 @@ data block are not matched.
 - `getBody()` - returns the content **locator** (default slot), shown while expanded.
 - `getFooter()` - returns the footer **locator** (`toolbar` slot) inside the body.
 
+**Actions:**
+
+- `clickAction({ id }, { timeout })` - clicks an action by id, as a button or through the actions menu, whichever the block renders. Rejects for a disabled action or one that is not rendered. _Async_.
+- `setActionChecked({ id }, checked, { timeout })` - switches a toggle action (`kind = 'toggle'`) on or off through the actions menu. A single action renders as a button, so the method rejects for it, as for a disabled action or one that is not rendered. _Async_.
+- `setExpanded(expanded, { timeout })` - expands or collapses the block with its header and waits until `aria-expanded` matches. Does nothing when the block already has that state. Rejects for a block that is not `expandable`, or is disabled or busy. _Async_.
+- `expand({ timeout })` / `collapse({ timeout })` - shorthands for `setExpanded(true)` / `setExpanded(false)`. _Async_.
+
 ---
 
 ### `DataGridComponent`
@@ -288,12 +312,12 @@ Use `DataGridComponent` for LX data grids.
 
 Rows are looked up by the row id (the item `idAttribute` value) inside their own grid, so two grids
 on one page with the same row ids do not collide. With virtualization, only the rows around the
-scrolled area are rendered; scroll the table to bring a row into the DOM.
+scrolled area are rendered; use `scrollToRow()` to bring a row into the DOM.
 
 At `max-width: 800px` the grid shows its rows as an appendable list of collapsed data blocks
 instead of the table (`state.layout = 'list'`). The row getters work the same in both layouts.
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the data grid component root **locator**.
 - `getLabel()` - returns the header label **locator** (`showHeader`).
@@ -308,7 +332,7 @@ instead of the table (`state.layout = 'list'`). The row getters work the same in
 - `getSortButton({ id })` - returns the sort button **locator** of one column header (`hasSorting`).
 - `getRows()` - returns a **locator** matching every rendered row of the current layout. _Async_.
 - `getRow({ id, n })` - returns one row **wrapper** by row id or zero-based position in the grid's current order (after sorting). With virtualization, the row at that position must be rendered. _Async_.
-  - `getId()` - returns the row id.
+  - `getId()` - returns the row id. _Async_.
   - `getRoot()` - returns the row root **locator** (in the table layout, carries `lx-selected` and `lx-category-*`).
   - `getCells()` - returns a **locator** matching every data cell, without the selection and action cells. In the list layout, the cells are the row values without their labels, with the icon columns last; not matched with the `customResponsiveItem` slot.
   - `getCell({ colId })` - returns one data cell **locator** by column id.
@@ -317,6 +341,8 @@ instead of the table (`state.layout = 'list'`). The row getters work the same in
     - If `selectionKind = 'multiple'` - returns checkbox **component** (`CheckboxComponent`).
   - `getActionButton({ id })` - returns a row action button **component** (`ButtonComponent`) by action id. In the table layout, with up to two visible actions every action is a button; with more, only the first one is. In the list layout, only a single visible action is a button.
   - `getActionsMenu()` - returns the row actions **component** (`DropDownMenuComponent`), rendered when not every visible action is a button. Its `getActionButton({ id })` returns the menu actions by action id. _Async_.
+  - `clickAction({ id }, { timeout })` - clicks a row action by id, as a button or through the row actions menu, whichever the row renders for the layout and the action count. Rejects for a disabled action or one that is not rendered. _Async_.
+  - `setActionChecked({ id }, checked, { timeout })` - switches a toggle row action (`kind = 'toggle'`) on or off through the row actions menu. Actions shown as buttons render a toggle action as a button, so the method rejects for them, as for a disabled action or one that is not rendered. _Async_.
   - `getHeader()` - returns the row header **locator**, which expands the row (carries `aria-expanded`); rows are collapsed by default. Only for `layout = 'list'`.
 - `getEmptyState()` - returns the empty state **component** (`EmptyStateComponent`), shown when there are no items. _Async_.
 - `getSkeleton()` - returns the loading skeleton **locator**, shown instead of the table while `loading`.
@@ -327,6 +353,13 @@ instead of the table (`state.layout = 'list'`). The row getters work the same in
 - `getItemsPerPageMenu()` - returns the items per page **component** (`DropDownMenuComponent`) (`hasPaging`, `showItemsCountSelector`). Its toggler shows the current page size. _Async_.
 - `getItemsPerPageOption({ count })` - returns the items per page option button **component** (`ButtonComponent`) in the open menu, for `count` 10, 20, 30, 40 or 50. _Async_.
 
+**Actions:**
+
+- `sortBy({ colId, direction }, { timeout })` - sorts by a column, `direction` `'asc'` (default), `'desc'` or `'none'`. A sort button click cycles the column through ascending, descending and unsorted, so it clicks until the column's `aria-sort` matches. Only for `layout = 'table'` with `hasSorting`. _Async_.
+- `scrollToRow({ id, n }, { timeout })` - scrolls the grid until the row is rendered and in view, and returns its row **wrapper** (like `getRow()`). With virtualization it scrolls step by step; by id it searches from the top. Rejects when the row is not in the grid; with `hasPaging` only the current page is searched. _Async_.
+- `selectRow({ id, n }, { timeout })` - scrolls to the row and selects it with its selection control (`hasSelecting`). _Async_.
+- `deselectRow({ id, n }, { timeout })` - scrolls to the row and deselects it. Only for `selectionKind = 'multiple'`. _Async_.
+
 ---
 
 ### `DateTimePickerComponent`
@@ -335,7 +368,7 @@ Use `DateTimePickerComponent` for LX date time pickers.
 
 **Component selector (data-component):** `lx-date-time-picker`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the date time picker component root **locator**.
 - `getInput()` - returns the underlying date time picker input **locator**.
@@ -362,8 +395,6 @@ Use `DateTimePickerComponent` for LX date time pickers.
 - `getTimeList(column)` - returns the calendar time list viewport **locator**; pass `'hours'`, `'minutes'` or `'seconds'` for the scroll window of that column.
 - `getTimeLists()` - returns all calendar time list viewports (one per hours, minutes, seconds column) **locator**.
 - `getActiveTimeItem()` - returns the active time list item **locator**.
-- `openCalendar()` - opens the calendar by pressing `ArrowDown` on the input. On touch-only devices it
-  focuses the input and dispatches the `ArrowDown` keyup in the page instead. _Async_.
 - `getMobileTimeButton()` - returns the mobile time selection toggle button **component** (`ButtonComponent`).
 - `getDropdownPanel()` - returns the dropdown panel **locator** around the calendar.
 - `getCalendarDayByNumber(day)` - returns the day cell **locator** of the shown month with that number.
@@ -378,7 +409,20 @@ Use `DateTimePickerComponent` for LX date time pickers.
 - `getTodayCell()` - returns the today day cell **locator** of the shown month.
 - `getCurtain()` - returns the curtain **locator** behind the full-screen calendar sheet (viewport ≤500px).
 - `getManualInputButton()` - returns the "input manually" button **component** (`ButtonComponent`) of the full-screen calendar sheet.
+
+**Actions:**
+
+- `openCalendar()` - opens the calendar by pressing `ArrowDown` on the input. On touch-only devices it
+  focuses the input and dispatches the `ArrowDown` keyup in the page instead. _Async_.
 - `closeCalendar()` - closes the calendar. A full-screen sheet closes through its "input manually" button and the focused input is blurred; a dropdown closes on an outside `pointerdown` and `click` sent to the page body. Waits until the panel is gone. _Async_.
+- `fill(text, { timeout })` - types a value in the picker's display format and commits it; an empty text clears the value. Rejects when the picker does not keep the value, for example a date out of range or a text that is not a date. For kinds with a text input: dates, times and years. Not available for inline variants (`picker`, `full*`). _Async_.
+- None of the actions below work for `kind = 'day-month'`, which is two value pickers: use `ValuePickerComponent` with the ids `${id}-day` and `${id}-month`.
+- `clear({ timeout })` - clears the value with the calendar's clear button and closes the calendar. For every kind except `day-month`, and for the inline variants. Does nothing for an empty picker. _Async_.
+- `selectDate({ year, month, day }, { timeout })` - picks a date in the calendar and closes it. For `kind = 'date'`, `'birth-date'`, `'date-time'` and `'date-time-full'`; the last two keep their time, and without one the picker sets its default. Also for the inline variants (`picker`, `full*`), which have no text input to `fill`. Does not depend on the language or the display format. When `minDate` and `maxDate` leave a single month, an inline calendar cannot tell whether `month` is the one it shows. _Async_.
+- `selectTime({ hours, minutes, seconds }, { timeout })` - picks a time in the time columns and closes the calendar. For `kind = 'time'`, `'time-full'`, `'date-time'` and `'date-time-full'`; `seconds` is only for the `-full` kinds, which need it. `date-time` kinds keep their date; without one, call `selectDate` first. Also for the inline `picker` variant, which has no text input to `fill`. Rejects for a time out of range or between the steps of `cadenceOfMinutes` and `cadenceOfSeconds`. _Async_.
+- `selectMonth({ year, month }, { timeout })` - picks a month (1 to 12) in the calendar and closes it. For `kind = 'month-year'` and `kind = 'month'`, which needs no `year`. Does not depend on the language. _Async_.
+- `selectYear(year, { timeout })` - picks a year in the calendar and closes it. For `kind = 'year'`, including the inline `picker` variant, which has no text input to `fill`. _Async_.
+- `selectQuarter({ year, quarter }, { timeout })` - picks a quarter (1 to 4) in the calendar and closes it. For `kind = 'quarters'`. _Async_.
 
 ---
 
@@ -388,13 +432,17 @@ Use `DateTimeRangeComponent` for LX date time range pickers.
 
 **Component selector (data-component):** `lx-date-time-range-picker`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the date time range picker component root **locator**.
 - `getInput(name)` - returns the input **locator** by name - `from` or `till`.
 - `getInputWrapper(name)` - returns the input wrapper **locator** by name - `from` or `till`.
-- `openCalendar(name)` - opens the calendar by pressing `ArrowDown` on the `from` (default) or `till` input. On touch-only devices it focuses the input and dispatches the `ArrowDown` keyup in the page instead. _Async_.
-- `closeCalendar(name)` - closes the calendar, like `DateTimePickerComponent.closeCalendar`; pass `'from'` or `'till'` for the legacy kind. _Async_.
+- `getDateTimePickerWrapper()` - returns the date time picker wrapper **locator**.
+- `getModifierIcon(name)` - returns the calendar icon **locator** in the `from` (default) or `till` input.
+- `getInvalidationIcon(name)` - returns the invalidation icon **locator** in the `from` (default) or `till` input.
+- `getInvalidationMessage()` - returns the invalidation message **locator**.
+- `getHelperText()` - returns the inline helperText **locator** (`helperTextKind="label"`). Not shown for the legacy kind.
+- `getHelperInfoWrapper(name)` - returns the helperText info wrapper **component** (`InfoWrapperComponent`) in the `from` (default) or `till` input (`helperTextKind="icon"`). _Async_.
 - `getCalendarContainer(name)` - returns the calendar container **locator**; pass `'from'` or `'till'` for the legacy kind, which has two pickers.
 - `getCalendarFooter(name)` - returns the calendar footer **locator**.
 - `getCalendarDay()` - returns the first calendar day **locator**.
@@ -415,6 +463,17 @@ the calendar, layout button, today button, time list, curtain and manual input g
 `getTodayButton`, `getTimeList` and `getCurtain`). Each takes `name` for the legacy kind, which prefixes
 the calendar ids with `from-` or `till-`; `getTimeList` takes it as its second argument.
 
+**Actions:**
+
+- `openCalendar(name)` - opens the calendar by pressing `ArrowDown` on the `from` (default) or `till` input. On touch-only devices it focuses the input and dispatches the `ArrowDown` keyup in the page instead. _Async_.
+- `closeCalendar(name)` - closes the calendar, like `DateTimePickerComponent.closeCalendar`; pass `'from'` or `'till'` for the legacy kind. _Async_.
+- `fill({ from, till }, { timeout })` - types the start and end in the display format and commits them; an empty text clears the value and an omitted one is left as it is. Rejects when the range does not keep a value, for example an end before the start. For kinds with text inputs: `date`, `legacy` and `year`. _Async_.
+- `clear({ timeout })` - clears the start and the end, for every kind. Does nothing for an empty range. _Async_.
+- `selectDates({ from, till }, { timeout })` - picks the first and last date in the calendar and closes it, each as `{ year, month, day }`. For `kind = 'date'`; use `fill` for `legacy`. _Async_.
+- `selectMonths({ from, till }, { timeout })` - picks the first and last month in the calendar and closes it, each as `{ year, month }`. For `kind = 'month-year'` and `kind = 'month'`, which needs no `year`. _Async_.
+- `selectYears({ from, till }, { timeout })` - picks the first and last year in the calendar and closes it, each as a number. For `kind = 'year'`. _Async_.
+- `selectQuarters({ from, till }, { timeout })` - picks the first and last quarter in the calendar and closes it, each as `{ year, quarter }`. For `kind = 'quarters'`. _Async_.
+
 ---
 
 ### `DialogComponent`
@@ -427,7 +486,7 @@ Use `DialogComponent` for LX dialogs (`LxDialog`), including the confirmation di
 The dialog is rendered in `#modals` only while it is open, so look it up from the page by id. With
 `kind = 'warning'` or `kind = 'error'` the root has `role="alertdialog"`, otherwise `role="dialog"`.
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the dialog component root **locator**.
 - `getHeader()` - returns the header **locator** (holds the illustration, the label and the close button).
@@ -450,7 +509,7 @@ Use `DropDownMenuComponent` for LX drop down menus.
 The panel is rendered only while the menu is open and is teleported to `#poppers`, so panel methods
 look it up at page level through the component id (`id` is required for them).
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the drop down menu component root **locator**.
 - `getToggler()` - returns the toggler **locator** (`role="button"`, carries `aria-expanded`). Click and focus the menu through it.
@@ -460,8 +519,16 @@ look it up at page level through the component id (`id` is required for them).
 - `getActionButtons()` - returns a **locator** matching every action button in the panel.
 - `getActionButton({ id })` - returns one action button **component** (`ButtonComponent`).
 - `getActionToggle({ id })` - returns one toggle action **component** (`ToggleComponent`).
+- `hasAction({ id })` - resolves whether the panel renders the action, read from the menu state, so the menu does not need to be open. _Async_.
 - `getGroupLabel({ groupId })` - returns the group label **locator** for a `groupDefinitions` group.
 - `getPanelContent()` - returns the inner `.lx-dropdown-panel` **locator**; missing when the menu has no actions and no panel slot.
+
+**Actions:**
+
+- `open({ timeout })` - opens the menu with its toggler and waits for the panel. Works with either `triggerClick` value (left or right click). Rejects for a disabled menu. _Async_.
+- `close({ timeout })` - closes the menu with its toggler and waits until the panel is removed. _Async_.
+- `clickAction({ id }, { timeout })` - opens the menu, clicks an action and waits until the menu closes. Rejects for a disabled action, a toggle action or one that is not in the menu. _Async_.
+- `setActionChecked({ id }, checked, { timeout })` - opens the menu, switches a toggle action (`kind = 'toggle'`) on or off and closes the menu. Does nothing to a toggle that already has that state. The toggle is clicked in the page, as tooltips of neighboring actions can cover it. Rejects for a disabled action, one that is not a toggle or one that is not in the menu. _Async_.
 
 ---
 
@@ -471,7 +538,7 @@ Use `DurationInputComponent` for LX duration inputs.
 
 **Component selector (data-component):** `lx-duration-input`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the duration input component root **locator**.
 - `getInput(name)` - returns one duration input by name, based on current component variant. _Async_.
@@ -495,7 +562,7 @@ Use `EmptyStateComponent` for LX empty states.
 
 **Component selector (data-component):** `lx-empty-state`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the empty state component root **locator**.
 - `getIcon()` - returns the icon **component** (`IconComponent`).
@@ -503,6 +570,11 @@ Use `EmptyStateComponent` for LX empty states.
 - `getDescription()` - returns the description **locator**.
 - `getActionButton({ id })` - returns an action button **component** (`ButtonComponent`), for up to three actions.
 - `getActionsMenu()` - returns the actions **component** (`DropDownMenuComponent`), for more than three actions. _Async_.
+
+**Actions:**
+
+- `clickAction({ id }, { timeout })` - clicks an action by id, as a button or through the actions menu, whichever the component renders. Rejects for a disabled action, a toggle action (use `setActionChecked`) or one that is not rendered. _Async_.
+- `setActionChecked({ id }, checked, { timeout })` - switches a toggle action (`kind = 'toggle'`) on or off through the actions menu. Actions shown as buttons render a toggle action as a button, so the method rejects for them, as for a disabled action or one that is not rendered. _Async_.
 
 ---
 
@@ -512,7 +584,7 @@ Use `EmptyValueComponent` for LX empty values (the `—` shown in place of a mis
 
 **Component selector (data-component):** `lx-empty-value`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the empty value component root **locator**.
 - `getValue()` - returns the visible dash **locator**, which carries the empty value tooltip.
@@ -525,7 +597,7 @@ Use `ExpanderComponent` for LX expanders.
 
 **Component selector (data-component):** `lx-expander`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the expander component root **locator**.
 - `getHeader()` - returns the expander header **locator**.
@@ -535,6 +607,11 @@ Use `ExpanderComponent` for LX expanders.
 - `getChevronIcon()` - returns the chevron icon **component** (`IconComponent`).
 - `getInvalidationMessage()` - returns the invalidation message **locator**.
 - `getBadge()` - returns the badge **component** (`BadgeComponent`).
+
+**Actions:**
+
+- `setExpanded(expanded, { timeout })` - expands or collapses the expander with its header and waits until `aria-expanded` matches. Does nothing when the expander already has that state. Rejects for a disabled expander. _Async_.
+- `expand({ timeout })` / `collapse({ timeout })` - shorthands for `setExpanded(true)` / `setExpanded(false)`. _Async_.
 
 ---
 
@@ -547,7 +624,7 @@ Use `FileUploaderComponent` for LX file uploaders.
 The details modal is rendered outside the component root, so `getDetailsModal()` looks it up at
 page level through the component id.
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the file uploader component root **locator**.
 - `getInput()` - returns the hidden file input **locator** (for `setInputFiles`). Not available for `readOnly`. _Async_.
@@ -572,12 +649,15 @@ page level through the component id.
   - `getRoot()` - returns the modal root **locator**.
   - `getCloseButton()` - returns the modal close button **component** (`ButtonComponent`).
 - `getFileNames()` - returns the shown file names, in order. _Async_.
-- `uploadFiles(files)` - sets files on the file input; takes what Playwright `setInputFiles` takes. _Async_.
-- `dispatchDragEvent(type, files)` - dispatches `dragover`, `dragleave` or `drop` with real `File`s (`{ name, mimeType, buffer }`) on the drop zone, or on the root when there is none. _Async_.
 - `getHelperText()` - returns the inline helperText **locator**, rendered after the root (`helperTextKind="label"`).
 - `getHelperIconWrapper()` - returns the helperText icon row **locator**, rendered after the root (`helperTextKind="icon"`).
 - `getHelperInfoWrapper()` - returns the helperText info wrapper **component** (`InfoWrapperComponent`) (`helperTextKind="icon"`). _Async_.
 - Items (`getItem()`) also have `getContainer()` (the bordered item box, which carries the invalid state), `getPreview()` (the preview box, icon or image), `getPreviewImage()` and `getDraftIndicator()`.
+
+**Actions:**
+
+- `uploadFiles(files)` - sets files on the file input; takes what Playwright `setInputFiles` takes. _Async_.
+- `dispatchDragEvent(type, files)` - dispatches `dragover`, `dragleave` or `drop` with real `File`s (`{ name, mimeType, buffer }`) on the drop zone, or on the root when there is none. _Async_.
 
 ---
 
@@ -589,7 +669,7 @@ work the same way.
 
 **Component selector (data-component):** `lx-expander` (the expander rendered by `LxFilters`, which has the filter's id)
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the filter expander root **locator**.
 - `getWrapper()` - returns the `lx-filter-wrapper` element **locator**, which also holds the shortlist.
@@ -613,7 +693,7 @@ Use `FormComponent` for LX forms.
 Rows from the default slot are placed in the built-in section with id `default`. Row ids are generated
 unless set, so give rows an `id` to look them up by id; otherwise look them up by position.
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the form component root **locator**.
 - `getHeader()` - returns the header **locator**. Not rendered for `showHeader = false` or `kind = 'stripped'`.
@@ -645,6 +725,10 @@ unless set, so give rows an `id` to look them up by id; otherwise look them up b
 - `getWizardSteps()` - returns the wizard steps **component** (`StepsComponent`) for `indexType = 'wizard'`. The step buttons are `getAction('_lx_prev_step')` and `getAction('_lx_next_step')`.
 - `getSectionExpander(sectionId)` - returns the expander **component** (`ExpanderComponent`) that wraps the section for `indexType = 'expanders'`. The section itself is `getSection(sectionId)`.
 
+**Actions:**
+
+- `clickAction(actionId, { timeout })` - clicks an `actionDefinitions` action wherever the form shows it at the current viewport width: as a button, in the footer overflow menu (secondary and tertiary actions on narrow viewports) or in the header actions menu (`additional` actions). Rejects for a disabled action or one that is not rendered. _Async_.
+
 ---
 
 ### `IconComponent`
@@ -653,7 +737,7 @@ Use `IconComponent` for LX icons.
 
 **Component selector (data-component):** `lx-icon`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the icon component root **locator**.
 
@@ -665,7 +749,7 @@ Use `InfoBoxComponent` for LX info boxes.
 
 **Component selector (data-component):** `lx-info-box`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the info box component root **locator**.
 - `getTitle()` - returns the info box title **locator**.
@@ -681,7 +765,7 @@ Use `InfoWrapperComponent` for LX info wrappers.
 
 **Component selector (data-component):** `lx-info-wrapper`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the info wrapper component root **locator**.
 - `getTrigger()` - returns the trigger/content area **locator**.
@@ -695,6 +779,11 @@ Use `InfoWrapperComponent` for LX info wrappers.
 - `getCloseButton()` - returns the panel close button **component** (`ButtonComponent`).
 - `getHandleIcon()` - returns the panel handle icon **component** (`IconComponent`).
 
+**Actions:**
+
+- `open({ timeout })` - opens the panel the way the device does: by hover or focus on pointer devices, by click on touch devices and on narrow screens (bottom sheet). Rejects when the info wrapper is disabled or has no content. _Async_.
+- `close({ timeout })` - closes the panel with its close button when it has one, otherwise with Escape, and waits until it is hidden. _Async_.
+
 ---
 
 ### `ListComponent`
@@ -704,18 +793,19 @@ Use `ListComponent` for LX lists.
 **Component selector (data-component):** `lx-list`
 
 Items are looked up by the LxListItem id (the item `idAttribute` value). A virtualized default list
-(`state.virtualized`) renders only the rows around the viewport.
+(`state.virtualized`) renders only the rows around the viewport; use `scrollToItem()` to bring an
+item into the DOM.
 
 Treelist renders either a wide (nested) or, at `max-width: 800px`, a narrow (one level at a time)
 layout, and item getters work on the rendered one. While a client search runs, it is replaced by a
 flat list of matches.
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the list component root **locator**.
 - `getItems()` - returns a **locator** matching every rendered item.
 - `getItem({ id, n })` - returns one item **wrapper** by item id or zero-based index. _Async_.
-  - `getId()` - returns the item id.
+  - `getId()` - returns the item id. _Async_.
   - `getRoot()` - returns the item container **locator** (holds the list item and its selection control or drag handle).
   - `getContent()` - returns the list item **locator** (`.lx-list-item`, carries `role="button"` for clickable items, `lx-selected`, `lx-list-item-disabled` and `lx-category-*`).
   - `getLabel()` - returns the item name **locator**.
@@ -735,9 +825,14 @@ flat list of matches.
     - Narrow layout - opens the children as the next level (for the opened parent, it is the back button).
   - `getReloadButton()` - returns the reload button **component** (`ButtonComponent`) shown for `itemsStates[id].invalid`. Only for `kind = 'treelist'`. The narrow layout shows it for the opened parent only.
   - `getLoadingError()` - returns the loading error text **locator** next to the reload button. Only for `kind = 'treelist'`.
+  - `clickAction({ id }, { timeout })` - clicks an item action by id, as the button shown for a single visible action or through the actions menu. Rejects for a disabled action or one that is not rendered. _Async_.
+  - `setActionChecked({ id }, checked, { timeout })` - switches a toggle item action (`kind = 'toggle'`) on or off through the actions menu. A single visible action renders as a button, so the method rejects for it, as for a disabled action or one that is not rendered. _Async_.
+  - `move(direction, { timeout })` - moves the item `'first'`, `'up'`, `'down'` or `'last'` with its move menu and waits until the item order changes. In a grouped list, an item at the edge of its group moves into the next group. Only for `kind = 'draggable'`. _Async_.
+  - `expand({ timeout })` - shows the item's children and waits for them, also while they load: in the wide layout they expand in place, in the narrow layout the item opens as the next level. Rejects when the children fail to load (use `getReloadButton()`). Only for `kind = 'treelist'`. _Async_.
+  - `collapse({ timeout })` - hides the item's children: in the wide layout it collapses them, in the narrow layout it goes back from the item's level. Only for `kind = 'treelist'`. _Async_.
 - `getGroups()` - returns a **locator** matching every group expander.
 - `getGroup({ id })` - returns one `groupDefinitions` group **wrapper** by group id. Not available without `groupDefinitions`. _Async_.
-  - `getId()` - returns the group id.
+  - `getId()` - returns the group id. _Async_.
   - `getRoot()` - returns the group expander root **locator**.
   - `getExpander()` - returns the group **component** (`ExpanderComponent`).
   - `getSelectButton()` - returns the select / clear whole group button **component** (`ButtonComponent`) (`hasSelecting`, `selectionKind = 'multiple'`).
@@ -754,6 +849,10 @@ flat list of matches.
 - `getLoader()` - returns the list loader **component** (`LoaderComponent`) (`loading` without `showLoadMore`).
 - `getSkipLink()` - returns the skip link **component** (`SkipLinkComponent`) (`hasSkipLink`). _Async_.
 
+**Actions:**
+
+- `scrollToItem({ id, n }, { timeout })` - scrolls the list until the item is rendered and in view, and returns its item **wrapper** (like `getItem()`). With virtualization it scrolls step by step; by id it searches from the top. Rejects when the item is not in the list. _Async_.
+
 ---
 
 ### `LoaderComponent`
@@ -762,7 +861,7 @@ Use `LoaderComponent` for LX loaders.
 
 **Component selector (data-component):** `lx-loader`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the loader component root **locator**.
 - `getTrack()` - returns the loader track **locator**.
@@ -779,7 +878,7 @@ Use `MarkdownTextAreaComponent` for LX markdown text areas.
 
 **Component selector (data-component):** `lx-markdown-text-area`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the markdown text area component root **locator**.
 - `getWrapper()` - returns the editable markdown wrapper **locator** (absent in read-only mode).
@@ -811,7 +910,7 @@ Use `ModalComponent` for LX modals (`LxModal`), both `kind = 'default'` and `kin
 
 The modal is rendered in `#modals` only while it is open, so look it up from the page by id.
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the modal component root **locator**.
 - `getHeader()` - returns the header **locator** (holds the label and the close button).
@@ -836,7 +935,7 @@ close button are in the form header, and the `additional` actions, rows and sect
 form. A single `additional` action is the form's `getAction(id)`; with more, they are in the form's
 `getHeaderActionsMenu()`.
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the modal form component root **locator**.
 - `getForm()` - returns the inner form **component** (`FormComponent`), for the `additional` actions, rows, sections and index of the content. _Async_.
@@ -858,7 +957,7 @@ Use `NotificationComponent` for LX notifications (toasts), the list LX shell ren
 LxShell renders the list with the id `lx-shell-notification-list`.
 Closed notifications stay in the DOM until their leave transition ends; the getters skip them.
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the notification list root **locator**.
 - `getNotifications({ type, text })` - returns a **locator** matching every notification, optionally narrowed by `type` (`info`, `success`, `warning` or `error`) and by `text` in the title or subtitle.
@@ -881,7 +980,7 @@ The number input renders as a slider or as a stepper, with or without a text inp
 but you ask for the same things either way — the component reads its own state and
 returns whatever the current kind renders.
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the number input component root **locator**.
 - `getWrapper()` - returns the wrapper **locator** of the current kind (slider or stepper). _Async_.
@@ -902,15 +1001,18 @@ returns whatever the current kind renders.
 - `getDecreaseButton()` - returns the stepper's decrease button **locator**. _Async_.
 - `getIncreaseButton()` - returns the stepper's increase button **locator**. _Async_.
 - `getStatus()` - returns the live region **locator**. _Async_.
+- `getFillPercent()` - returns the filled share of the slider track in percent, from `--fill` (`kind="slider"`). _Async_.
+- `getHelperText()` - returns the inline helperText **locator** (`helperTextKind="label"`).
+- `getHelperIconWrapper()` - returns the helperText icon wrapper **locator** (`helperTextKind="icon"`).
+- `getHelperInfoWrapper()` - returns the helperText info wrapper **component** (`InfoWrapperComponent`) (`helperTextKind="icon"`). _Async_.
 
 **Not available for every kind:** the tracks, the range labels and the range belong to the
 slider, the buttons to the stepper. Asking for one on the other kind throws
 a clear error like `Filled track is not available for kind: stepper, readOnly: false`.
-- `getFillPercent()` - returns the filled share of the slider track in percent, from `--fill` (`kind="slider"`). _Async_.
+
+**Actions:**
+
 - `clickTrackAt(ratio)` - clicks the slider track at `ratio` of its width, 0 being the start (`kind="slider"`). _Async_.
-- `getHelperText()` - returns the inline helperText **locator** (`helperTextKind="label"`).
-- `getHelperIconWrapper()` - returns the helperText icon wrapper **locator** (`helperTextKind="icon"`).
-- `getHelperInfoWrapper()` - returns the helperText info wrapper **component** (`InfoWrapperComponent`) (`helperTextKind="icon"`). _Async_.
 
 ---
 
@@ -920,7 +1022,7 @@ Use `PersonDisplayComponent` for LX person displays.
 
 **Component selector (data-component):** `lx-person-display`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the person display component root **locator**.
 - `getAvatars()` - returns all avatar **locators** (generated avatars, user icons and custom icons).
@@ -941,7 +1043,7 @@ Use `RadioButtonComponent` for LX radio buttons.
 
 **Component selector (data-component):** `lx-radio-button`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the radio button component root **locator**.
 - `getInput()` - returns the underlying radio input **locator**.
@@ -949,6 +1051,10 @@ Use `RadioButtonComponent` for LX radio buttons.
 - `getLabel()` - returns the visible radio button label **locator**.
 - `getAppearance()` - returns the visual radio button control **locator**.
 - `getThumb()` - returns the radio button thumb **locator**.
+
+**Actions:**
+
+- `check({ timeout })` - checks the radio button by clicking its visual circle, and waits until the input is checked. Rejects for a disabled radio button. _Async_.
 
 ---
 
@@ -958,7 +1064,7 @@ Use `RowComponent` for LX form rows.
 
 **Component selector (data-component):** `lx-row`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the row component root **locator** (carries the `lx-row-column-*` and `lx-row-row-*` span classes).
 - `getHeader()` - returns the row header **locator**.
@@ -967,9 +1073,14 @@ Use `RowComponent` for LX form rows.
 - `getRequiredAsterisk()` - returns the required asterisk **locator** in the label, for `requiredMode = 'required-asterisk'`.
 - `getOptionalText()` - returns the optional text **locator** in the label, for `requiredMode = 'optional'`.
 - `getContent()` - returns the row content **locator** (default slot).
-- `getActionButton({ id })` - returns the action button **component** (`ButtonComponent`) by action id, for a single action.
-- `getActionToggle({ id })` - returns the action toggle **component** (`ToggleComponent`) by action id, for a single action with `kind = 'toggle'`.
+- `getActionButton({ id })` - returns the action button **component** (`ButtonComponent`) by action id, for a single action. _Async_.
+- `getActionToggle({ id })` - returns the action toggle **component** (`ToggleComponent`) by action id, for a single action with `kind = 'toggle'`. _Async_.
 - `getActionsMenu()` - returns the actions **component** (`DropDownMenuComponent`), for more than one action. _Async_.
+
+**Actions:**
+
+- `clickAction({ id }, { timeout })` - clicks an action by id, as the button shown for a single action or through the actions menu. Rejects for a disabled action, a toggle action (use `setActionChecked`) or one that is not rendered. _Async_.
+- `setActionChecked({ id }, checked, { timeout })` - switches a toggle action (`kind = 'toggle'`) on or off, as the toggle shown for a single action or through the actions menu. Rejects for a disabled action, a button action or one that is not rendered. _Async_.
 
 ---
 
@@ -981,7 +1092,7 @@ Use `SectionComponent` for LX form sections.
 
 The section is found by `<form id>-<section id>`, so get it from `FormComponent.getSection(sectionId)`.
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the section component root **locator** (the grid that holds the rows).
 - `getHeader()` - returns the section header **locator**.
@@ -992,6 +1103,11 @@ The section is found by `<form id>-<section id>`, so get it from `FormComponent.
 - `getRows()` - returns a **locator** matching every row in the section.
 - `getRow({ id, n })` - returns the row **component** (`RowComponent`) by the `LxRow` id or zero-based index. _Async_.
 
+**Actions:**
+
+- `clickAction({ id }, { timeout })` - clicks an action by id, as a button or through the actions menu, whichever the component renders. Rejects for a disabled action, a toggle action (use `setActionChecked`) or one that is not rendered. _Async_. Same `indexType` limits as `getActionButton`.
+- `setActionChecked({ id }, checked, { timeout })` - switches a toggle action (`kind = 'toggle'`) on or off through the actions menu. Actions shown as buttons render a toggle action as a button, so the method rejects for them, as for a disabled action or one that is not rendered. _Async_. Same `indexType` limits as `getActionButton`.
+
 ---
 
 ### `SkipLinkComponent`
@@ -1000,7 +1116,7 @@ Use `SkipLinkComponent` for LX skip links.
 
 **Component selector (data-component):** `lx-skip-link`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the skip link component root **locator**.
 - `getButton()` - returns the skip link button **component** (`ButtonComponent`). It is clipped until it gets keyboard focus.
@@ -1013,7 +1129,7 @@ Use `StateDisplayComponent` for LX state displays.
 
 **Component selector (data-component):** `lx-state-display`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the state display component root **locator**.
 - `getLabel()` - returns the state label **locator**.
@@ -1027,7 +1143,7 @@ Use `StepsComponent` for LX steps.
 
 **Component selector (data-component):** `lx-steps`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the steps component root **locator**.
 - `getItem({ id })` - returns one step item **wrapper** by item id.
@@ -1050,7 +1166,7 @@ Use `TabControlComponent` for LX tab controls, such as the tabs of a form with `
 
 **Component selector (data-component):** `lx-tab-control`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the tab control component root **locator**.
 - `getItems()` - returns a **locator** matching every tab item.
@@ -1060,6 +1176,10 @@ Use `TabControlComponent` for LX tab controls, such as the tabs of a form with `
 - `getNextButton()` - returns the next tab button **component** (`ButtonComponent`).
 - `getDropdown()` - returns the dropdown **component** (`ValuePickerComponent`) that replaces the tabs on narrow viewports, only when the tabs have no icons.
 
+**Actions:**
+
+- `select({ id, n }, { timeout })` - selects a tab by item id or zero-based index and waits until it is selected. On narrow viewports it picks the tab in the dropdown when the dropdown is shown instead of the tabs. _Async_.
+
 ---
 
 ### `TextAreaComponent`
@@ -1068,7 +1188,7 @@ Use `TextAreaComponent` for LX text areas.
 
 **Component selector (data-component):** `lx-text-area`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the text area component root **locator**.
 - `getTextArea()` - returns the underlying text area **locator**.
@@ -1089,7 +1209,7 @@ Use `TextInputComponent` for LX text inputs.
 
 **Component selector (data-component):** `lx-text-input`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the text input component root **locator**.
 - `getInputWrapper()` - returns the text input wrapper **locator**.
@@ -1114,7 +1234,7 @@ Use `ToggleComponent` for LX toggles.
 
 **Component selector (data-component):** `lx-toggle`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the toggle component root **locator**.
 - `getAppearance()` - returns the toggle appearance **locator**.
@@ -1129,6 +1249,11 @@ Use `ToggleComponent` for LX toggles.
 - `getHelperIconWrapper()` - returns the helperText info wrapper **locator** (`helperTextKind="icon"`).
 - `getHelperIcon()` - returns the helperText info icon **component** (`IconComponent`) (`helperTextKind="icon"`).
 
+**Actions:**
+
+- `setChecked(checked, { timeout })` - switches the toggle on or off by clicking its label wrapper, and waits until the input has that state. From the indeterminate state (`null` value) it takes two clicks to switch off. Not available for `readOnly`; rejects for a disabled toggle. _Async_.
+- `check({ timeout })` / `uncheck({ timeout })` - shorthands for `setChecked(true)` / `setChecked(false)`. _Async_.
+
 ---
 
 ### `ToolbarComponent`
@@ -1137,11 +1262,13 @@ Use `ToolbarComponent` for LX toolbars.
 
 **Component selector (data-component):** `lx-toolbar`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the toolbar component root **locator**.
 - `getButton(id)` - returns the button **component** (`ButtonComponent`).
 - `getToggle(id)` - returns the toggle **component** (`ToggleComponent`).
+- `getOverflowMenu()` - returns the overflow menu **component** (`DropDownMenuComponent`), which holds the actions that do not fit the toolbar width, among them the actions of overflowing nested groups. Hidden while empty. _Async_.
+- `getNestedMenu({ id })` - returns the menu **component** (`DropDownMenuComponent`) of a nested group by the id of its parent action, while the group fits the toolbar. _Async_.
 - `getSelectAllButton()` - returns the select all button **component** (`ButtonComponent`), rendered with `hasSelectAll`. Its icon and label switch between select all and clear selection. _Async_.
 - `getSearchWrapper()` - returns search **wrapper** for the current toolbar search mode. _Async_.
   - `getRoot()` - returns the search wrapper root **locator**.
@@ -1149,13 +1276,18 @@ Use `ToolbarComponent` for LX toolbars.
   - `getClearButton()` - returns the search field clear button **component** (`ButtonComponent`).
   - `getExpandButton()` - returns the expand button **component** (`ButtonComponent`).
 
+**Actions:**
+
+- `clickAction({ id }, { timeout })` - clicks an action by action id, wherever the toolbar shows it at the current width: as a button in the toolbar, in the menu of its nested group or in the overflow menu. The menu is picked by the action ids it publishes, without opening other menus. Rejects for a disabled action, a toggle action (use `setActionChecked`) or one that is not rendered. _Async_.
+- `setActionChecked({ id }, checked, { timeout })` - switches a toggle action (`kind = 'toggle'`) on or off by action id, wherever the toolbar shows it at the current width: in the toolbar, in the menu of its nested group or in the overflow menu. The menu is picked by the action ids it publishes, without opening other menus. Rejects for a disabled action, a button action or one that is not rendered. Works the same for toolbars in other components, such as `DataGridComponent.getToolbar()`. _Async_.
+
 ---
 
 ### `TooltipComponent`
 
 Use `TooltipComponent` for the panel the `v-tooltip` directive shows. It is shared by the page, so it is created with `{ page }` only.
 
-**Available methods:**
+**Getters:**
 
 - `getPanel()` - returns the shown tooltip panel **locator** in `#poppers`; missing while no tooltip is shown.
 - `getText()` - returns the tooltip text **locator**.
@@ -1168,7 +1300,7 @@ Use `ValuePickerComponent` for LX value pickers.
 
 **Component selector (data-component):** `lx-value-picker`
 
-**Available methods:**
+**Getters:**
 
 - `getRoot()` - returns the value picker component root **locator**.
 - `getItem({ id, n })` - returns one value picker item **wrapper** by item id or zero-based index. Not available for `dropdown*` and `rotator*` variants, use `getDropDown()` / `getRotator()`. _Async_.
@@ -1215,8 +1347,9 @@ Use `ValuePickerComponent` for LX value pickers.
     - `open()` - opens the panel by clicking the combobox, if it is not open yet. _Async_.
     - `close()` - closes the panel by clicking the combobox, if it is open. _Async_.
     - On touch-only devices both click the combobox in the page instead of by coordinates.
+    - `select({ id, n }, { timeout })` / `deselect({ id, n }, { timeout })` - open the panel and select or deselect an option, like `ValuePickerComponent.select()` / `deselect()`. _Async_.
 - `getRotator()` - returns the rotator **wrapper** for `rotator*` variants. Not available for `readOnly`, use `getReadOnlyData()`. _Async_.
-  - `getId()` - returns the value picker id (rotator items have ids `${id}-item-${itemId}`).
+  - `getId()` - returns the value picker id (rotator items have ids `${id}-item-${itemId}`). _Async_.
   - `getRoot()` - returns the rotator root **locator**.
   - `getMenu()` - returns the drop down menu **component** (`DropDownMenuComponent`) opened by right click.
   - `getInputWrapper()` - returns the input wrapper **locator** (carries `lx-invalid` / `lx-disabled`, `aria-invalid`, `aria-disabled`).
@@ -1231,7 +1364,17 @@ Use `ValuePickerComponent` for LX value pickers.
   - `rotate()` - selects the next item by clicking the rotator. _Async_.
   - `open()` - opens the menu by right clicking the rotator, if it is not open yet. _Async_.
   - `close()` - closes the menu by right clicking the rotator, if it is open. _Async_.
+  - `select({ id, n }, { timeout })` - selects an item through the menu, like `ValuePickerComponent.select()`. _Async_.
 - `getReadOnlyData()` - returns the read-only data **locator**. _Async_.
+
+**Actions:**
+
+- `select({ id, n }, { timeout })` - selects a value by item id or zero-based index, and waits until it is selected. Not available for `readOnly`. _Async_.
+  - If `variant = 'dropdown'`, `variant = 'dropdown-custom'` - opens the panel and selects the option. For `selectionKind = 'single'` it waits until the panel closes; for `selectionKind = 'multiple'` it leaves the panel open. With `hasSearch`, use `getDropDown()` to select by label or after a search.
+  - If `variant = 'default'`, `'default-custom'`, `'horizontal'`, `'horizontal-custom'` - checks the item's radio button (`selectionKind = 'single'`) or checkbox (`selectionKind = 'multiple'`).
+  - If `variant = 'indicator'`, `'tags'`, `'tags-custom'`, `'tiles'`, `'tiles-custom'` - clicks the item until its `aria-checked` is `true`. Rejects for a disabled item.
+  - If `variant = 'rotator'`, `variant = 'rotator-custom'` - picks the item in the right click menu, instead of rotating through every item in between, and waits until the rotator shows it.
+- `deselect({ id, n }, { timeout })` - deselects a value the same way and waits until it is deselected. Only for `selectionKind = 'multiple'` and not for rotators. _Async_.
 
 The drop down and rotator menu panels are rendered only while open and are teleported to
 `#poppers`, so call `open()` before using the panel methods.

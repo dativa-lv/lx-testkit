@@ -5,6 +5,7 @@ import { DataBlockComponent } from '../DataBlockComponent.js';
 import { DropDownMenuComponent } from '../DropDownMenuComponent.js';
 import { RadioButtonComponent } from '../RadioButtonComponent.js';
 import { AppendableListItem } from './AppendableListItem.js';
+import { clickAction, setActionChecked } from './actions.js';
 
 // One grid row, in either layout. Row ids are not unique across grids, so the row is always looked
 // up inside its own grid.
@@ -19,7 +20,7 @@ class DataGridRow {
     this.id = `${id}`;
   }
 
-  getId() {
+  async getId() {
     return this.id;
   }
 
@@ -76,6 +77,44 @@ export class DataGridTableRow extends DataGridRow {
     });
   }
 
+  /**
+   * Clicks the row action with this action id, as a button or in the actions menu, wherever the
+   * grid rendered it.
+   *
+   * @param {{ id: string }} action
+   * @param {{ timeout?: number }} [options]
+   */
+  async clickAction({ id }, { timeout } = {}) {
+    await clickAction({
+      button: this.getActionButton({ id }).getRoot(),
+      getMenus: async () => [await this.getActionsMenu()],
+      id,
+      timeout,
+      message: `DataGrid "${this.gridId}" row "${this.id}" did not run action "${id}"`,
+    });
+  }
+
+  /**
+   * Switches the toggle action (`kind: 'toggle'`) with this action id on or off in the row
+   * actions menu. Actions shown as buttons render a toggle action as a button.
+   *
+   * @param {{ id: string }} action
+   * @param {boolean} checked
+   * @param {{ timeout?: number }} [options]
+   */
+  async setActionChecked({ id }, checked, { timeout } = {}) {
+    await setActionChecked({
+      button: this.getActionButton({ id }).getRoot(),
+      getMenus: async () => [await this.getActionsMenu()],
+      id,
+      checked,
+      timeout,
+      message: `DataGrid "${this.gridId}" row "${this.id}" did not switch action "${id}" ${
+        checked ? 'on' : 'off'
+      }`,
+    });
+  }
+
   getHeader() {
     throw new Error('Header is not available for layout: table');
   }
@@ -122,6 +161,29 @@ export class DataGridListRow extends DataGridRow {
 
   async getActionsMenu() {
     return this.#dataBlock.getActionsMenu();
+  }
+
+  /**
+   * Clicks the row action with this action id, as a button or in the actions menu, wherever the
+   * grid rendered it.
+   *
+   * @param {{ id: string }} action
+   * @param {{ timeout?: number }} [options]
+   */
+  async clickAction({ id }, options) {
+    await this.#dataBlock.clickAction({ id }, options);
+  }
+
+  /**
+   * Switches the toggle action (`kind: 'toggle'`) with this action id on or off in the row
+   * actions menu. A single visible action renders as a button.
+   *
+   * @param {{ id: string }} action
+   * @param {boolean} checked
+   * @param {{ timeout?: number }} [options]
+   */
+  async setActionChecked({ id }, checked, options) {
+    await this.#dataBlock.setActionChecked({ id }, checked, options);
   }
 
   // Expands the row (carries `aria-expanded`)

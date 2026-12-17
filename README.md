@@ -44,6 +44,7 @@ Each `*Component` class locates one LX component instance by:
 - `data-id="..."` or `id="..."`
 
 Components return Playwright locators (or nested components). Interactions and assertions are still done with regular Playwright API.
+Components that are hard to drive without knowing LX/UI internals, for example the value picker or the checkbox, also have action methods such as `select()` and `check()`. See [Action methods](docs/TesterGuide.md#action-methods) for the full list.
 
 ### Basic example
 
@@ -73,7 +74,7 @@ const autoComplete = await AutoCompleteComponent.from(page.getByTestId('city'));
 ### Nested component example
 
 ```js
-import { test, expect } from '@playwright/test';
+import { test } from '@playwright/test';
 import { ValuePickerComponent } from '@dativa-lv/lx-testkit';
 
 test('value picker item is visible', async ({ page }) => {
@@ -81,6 +82,22 @@ test('value picker item is visible', async ({ page }) => {
   const item = await valuePicker.getItem({ n: 0 });
 
   await expect(item.getRoot()).toBeVisible();
+});
+```
+
+### Action method example
+
+```js
+import { test } from '@playwright/test';
+import { ValuePickerComponent } from '@dativa-lv/lx-testkit';
+
+test('colors can be picked by value id', async ({ page }) => {
+  const colors = new ValuePickerComponent({ page, id: 'colors' });
+
+  // Opens a dropdown, clicks a tile, checks a checkbox, ... depending on the variant, and waits
+  // until the value is selected
+  await colors.select({ id: 'red' });
+  await colors.deselect({ id: 'blue' });
 });
 ```
 

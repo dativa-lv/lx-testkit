@@ -1,4 +1,4 @@
-import { BaseComponent, componentId } from './BaseComponent.js';
+import { BaseComponent } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 import { DropDownMenuComponent } from './DropDownMenuComponent.js';
 import { LoaderComponent } from './LoaderComponent.js';
@@ -7,6 +7,8 @@ import { EmptyStateComponent } from './EmptyStateComponent.js';
 import { SkipLinkComponent } from './SkipLinkComponent.js';
 import { ListGroup } from './helpers/ListGroup.js';
 import { ListItem } from './helpers/ListItem.js';
+import { DEFAULT_ACTION_TIMEOUT } from './helpers/actions.js';
+import { revealInView, scrollUntilRendered } from './helpers/scroll.js';
 
 export class ListComponent extends BaseComponent {
   static component = 'lx-list';
@@ -28,6 +30,53 @@ export class ListComponent extends BaseComponent {
     return new ListItem({ parentRoot: this.root, kind, hasSelecting, selectionKind, id: itemId });
   }
 
+  /**
+   * Scrolls the item into view and returns it. A virtualized list (`state.virtualized`) renders
+   * only the items around the viewport: by index it scrolls to the item's estimated position, by id
+   * it scrolls down from the top until the item renders.
+   *
+   * @param {{ id?: string, n?: number }} item
+   * @param {{ timeout?: number }} [options]
+   */
+  async scrollToItem({ id = null, n = null } = {}, { timeout = DEFAULT_ACTION_TIMEOUT } = {}) {
+    if (id === null && typeof n !== 'number') {
+      throw new Error('scrollToItem requires id or n');
+    }
+
+    const { virtualized } = await this.getState();
+    const items = this.getItems();
+    const message = `ListComponent "${await this.getId()}" could not scroll to ${
+      JSON.stringify({ id, n })
+    }`;
+    let target;
+
+    if (id !== null) {
+      target = (await this.getItem({ id })).getRoot();
+    } else {
+      target = virtualized
+        ? items.and(this.root.page().locator(`[data-index="${n}"]`))
+        : items.nth(n);
+    }
+
+    if (virtualized) {
+      await scrollUntilRendered({
+        content: this.root.locator('ul.lx-list-default').first(),
+        target,
+        index: n,
+        missing: 'the item is not in the list',
+        timeout,
+        message,
+      });
+    }
+
+    await revealInView({ target, missing: 'the item is not in the list', timeout, message });
+
+    const itemId =
+      id ?? (await target.locator(':scope > .lx-list-item-wrapper').getAttribute('id'));
+
+    return this.getItem({ id: itemId });
+  }
+
   getGroups() {
     return this.root.locator('[data-component="lx-expander"]');
   }
@@ -39,7 +88,7 @@ export class ListComponent extends BaseComponent {
       throw new Error('Group is not available for hasGroups: false');
     }
 
-    const listId = await componentId(this);
+    const listId = await this.getId();
 
     return new ListGroup({ parentRoot: this.root, listId, kind, hasSelecting, selectionKind, id });
   }
@@ -47,7 +96,7 @@ export class ListComponent extends BaseComponent {
   async getToolbar() {
     return new ToolbarComponent({
       parent: this.root,
-      id: `${await componentId(this)}-toolbar`,
+      id: `${await this.getId()}-toolbar`,
     });
   }
 
@@ -63,7 +112,7 @@ export class ListComponent extends BaseComponent {
   async getSelectionActionsMenu() {
     return new DropDownMenuComponent({
       parent: this.root,
-      id: `${await componentId(this)}-selection-actions-menu`,
+      id: `${await this.getId()}-selection-actions-menu`,
     });
   }
 
@@ -83,21 +132,21 @@ export class ListComponent extends BaseComponent {
   async getEmptyState() {
     return new EmptyStateComponent({
       parent: this.root,
-      id: `${await componentId(this)}-empty-state`,
+      id: `${await this.getId()}-empty-state`,
     });
   }
 
   async getNotFoundState() {
     return new EmptyStateComponent({
       parent: this.root,
-      id: `${await componentId(this)}-not-found`,
+      id: `${await this.getId()}-not-found`,
     });
   }
 
   async getLoadMoreButton() {
     return new ButtonComponent({
       parent: this.root,
-      id: `${await componentId(this)}-load-more-button`,
+      id: `${await this.getId()}-load-more-button`,
     });
   }
 
@@ -108,7 +157,7 @@ export class ListComponent extends BaseComponent {
   async getSkipLink() {
     return new SkipLinkComponent({
       parent: this.root,
-      id: `${await componentId(this)}-skip-link`,
+      id: `${await this.getId()}-skip-link`,
     });
   }
 }

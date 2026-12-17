@@ -7,6 +7,7 @@ import { RowComponent } from './RowComponent.js';
 import { SectionComponent } from './SectionComponent.js';
 import { StepsComponent } from './StepsComponent.js';
 import { TabControlComponent } from './TabControlComponent.js';
+import { DEFAULT_ACTION_TIMEOUT, clickElement } from './helpers/actions.js';
 
 export class FormComponent extends BaseComponent {
   static component = 'lx-form';
@@ -91,6 +92,56 @@ export class FormComponent extends BaseComponent {
     return new ButtonComponent({ parent: this.root, id: `${this.id}-action-${actionId}` });
   }
 
+  /**
+   * Clicks an `actionDefinitions` action wherever the form shows it at the current viewport width:
+   * as a button, in the footer overflow menu (secondary and tertiary actions on narrow viewports)
+   * or in the header actions menu (`additional` actions, which LX/UI prefixes there with
+   * `<form id>-action-`).
+   *
+   * @param {string} actionId
+   * @param {{ timeout?: number }} [options]
+   */
+  async clickAction(actionId, { timeout } = {}) {
+    await this.root.waitFor({ timeout: timeout ?? DEFAULT_ACTION_TIMEOUT });
+
+    // Read from the root for a form built with `{ parent }` alone
+    const formId = await this.getId();
+    const buttonId = `${formId}-action-${actionId}`;
+    const button = new ButtonComponent({ parent: this.root, id: buttonId }).getRoot();
+    const message = `FormComponent "${formId}" did not run action "${actionId}"`;
+
+    if (await button.isVisible()) {
+      if (await button.isDisabled()) {
+        throw new Error(`${message}: the action is disabled`);
+      }
+
+      await clickElement(button, { timeout: timeout ?? DEFAULT_ACTION_TIMEOUT });
+      return;
+    }
+
+    // Footer actions stay in the DOM and CSS hides them where the overflow menu takes over
+    if ((await button.count()) > 0) {
+      const footerMenu = await DropDownMenuComponent.fromParent(
+        this.getFooter().locator(':scope > .lx-buttons'),
+        { directChild: true }
+      );
+
+      await footerMenu.clickAction({ id: actionId }, { timeout });
+      return;
+    }
+
+    const headerMenu = new DropDownMenuComponent({
+      parent: this.getHeader(),
+      id: `${formId}-header-actions-menu`,
+    });
+
+    if ((await headerMenu.getToggler().count()) === 0) {
+      throw new Error(`${message}: the action is not rendered`);
+    }
+
+    await headerMenu.clickAction({ id: buttonId }, { timeout });
+  }
+
   // Matched by id, so the overflow menu button and buttons in the footer slot are left out
   getFooterActions() {
     return this.getFooter().locator(`[data-component="lx-button"][id^="${this.id}-action-"]`);
@@ -154,7 +205,8 @@ export class FormComponent extends BaseComponent {
   // indexType 'default' on the narrowest viewports, where the index is a menu in the header.
   // Without header actions it has its own menu, otherwise it is part of the header actions menu
   async getIndexMenu() {
-    const menuButtons = `[id="${this.id}-index-menu-button"], [id="${this.id}-header-menu-button"]`;
+    const formId = await this.getId();
+    const menuButtons = `[id="${formId}-index-menu-button"], [id="${formId}-header-menu-button"]`;
     const id = await this.getHeader()
       .locator('[data-component="lx-drop-down-menu"]')
       .filter({ has: this.page.locator(menuButtons) })

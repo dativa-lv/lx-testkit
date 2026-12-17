@@ -20,6 +20,9 @@ That means you never look for methods like `component.click()` or
 `component.assertChecked()` — they don't exist on purpose. Call `.click()` on
 the locator the component gave you.
 
+The exception is a handful of components that are hard to drive correctly
+without knowing LX/UI internals. They have action methods, described below.
+
 ## Quick start
 
 ```js
@@ -129,6 +132,9 @@ you commonly work with in tests. The general shape is:
 
 - `getRoot()` — the root element of the component (inherited from
   `BaseComponent`).
+- `getId()` — the component id, _async_ (inherited from `BaseComponent`). For a
+  component built with `{ parent }` alone, it reads the id from the DOM. Await it
+  before using it in a string: `` `${await form.getId()}-action-save` ``.
 - `getInput()` — the underlying `<input>` for input-like components.
 - `getLabel()` / `getLabelWrapper()` — the visible label / its container.
 - Component-specific parts — e.g. `getAppearance()`, `getThumb()`, `getInvalidationMessage()`.
@@ -158,6 +164,35 @@ await checkbox.getInput().click();
 await expect(checkbox.getRoot()).toBeVisible();
 await expect(checkbox.getInput()).toBeChecked();
 ```
+
+## Action methods
+
+Some components need more than one plain Playwright call to drive reliably:
+checkbox, radio button and toggle inputs are visually hidden, a value picker
+is clicked differently in every variant (a dropdown panel teleported out of the
+component, tiles, tags, a rotator menu, ...), and a virtualized data grid
+renders only the rows around the scrolled area. These components have
+action methods that wait for the right moment, act, and wait until the result
+is there. They are listed under **Actions** for each component in
+[Available Components](AvailableComponents.md).
+
+```js
+const country = new ValuePickerComponent({ page, id: 'country' });
+await country.select({ id: 'lv' });
+
+const terms = new CheckboxComponent({ page, id: 'accept-terms' });
+await terms.check();
+
+const city = new AutoCompleteComponent({ page, id: 'city' });
+await city.select({ id: 'riga' }, { query: 'Rīga' });
+
+const period = new DateTimePickerComponent({ page, id: 'period' });
+await period.selectMonth({ year: 2025, month: 6 });
+```
+
+Each action method rejects when the result does not happen in time (10 s by
+default, `{ timeout }` as the last argument changes it), so you don't need to
+retry them. Assert the business outcome afterwards as usual.
 
 ## Composed components
 

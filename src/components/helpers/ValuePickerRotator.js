@@ -2,6 +2,8 @@
 import { ButtonComponent } from '../ButtonComponent.js';
 import { DropDownMenuComponent } from '../DropDownMenuComponent.js';
 import { IconComponent } from '../IconComponent.js';
+import { ATTEMPT_TIMEOUT, clickElement, matching, readAttribute, retry } from './actions.js';
+import { isTouchOnly } from './touch.js';
 
 // Covers the rotator variant. Left click (or Space / Enter) rotates to the next item, right click
 // opens a drop down menu with every item. The menu panel is teleported to #poppers, so panel
@@ -16,7 +18,7 @@ export class ValuePickerRotator {
     this.menu = new DropDownMenuComponent({ parent: this.root, id: menuId });
   }
 
-  getId() {
+  async getId() {
     return this.id;
   }
 
@@ -80,19 +82,69 @@ export class ValuePickerRotator {
     await this.getInputWrapper().click();
   }
 
+  // Touch-only devices have no right click, so the menu gets the contextmenu event in the page
+  async #rightClick() {
+    const wrapper = this.getInputWrapper();
+
+    if (!(await isTouchOnly(wrapper.page()))) {
+      await wrapper.click({ button: 'right' });
+      return;
+    }
+
+    await wrapper.evaluate((el) => {
+      el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    });
+  }
+
   async open() {
-    if ((await this.menu.getToggler().getAttribute('aria-expanded')) !== 'true') {
-      await this.getInputWrapper().click({ button: 'right' });
+    if ((await readAttribute(this.menu.getToggler(), 'aria-expanded')) !== 'true') {
+      await this.#rightClick();
     }
 
     await this.getPanel().waitFor();
   }
 
   async close() {
-    if ((await this.menu.getToggler().getAttribute('aria-expanded')) === 'true') {
-      await this.getInputWrapper().click({ button: 'right' });
+    if ((await readAttribute(this.menu.getToggler(), 'aria-expanded')) === 'true') {
+      await this.#rightClick();
     }
 
     await this.getPanel().waitFor({ state: 'detached' });
+  }
+
+  /**
+   * Selects an item through the right click menu and waits until the rotator shows it. Rotating
+   * would step through every item in between, and each step changes the value.
+   *
+   * @param {{ id?: string, n?: number }} item
+   * @param {{ timeout?: number }} [options]
+   */
+  async select({ id = null, n = null } = {}, { timeout } = {}) {
+    const button = this.getMenuItem({ id, n }).getRoot();
+
+    await this.open();
+
+    // Menu item buttons carry the id `<valueId>-item-button`, rotator items `<pickerId>-item-<valueId>`
+    const buttonId = await button.getAttribute('id');
+    const valueId = buttonId.slice(0, -'-item-button'.length);
+    const shownItem = matching(this.getCurrentItem(), `[id="${this.id}-item-${valueId}"]`);
+
+    await retry(
+      async () => {
+        if (await shownItem.isVisible()) {
+          return;
+        }
+
+        await this.open();
+        await clickElement(button);
+        await shownItem.waitFor({ timeout: ATTEMPT_TIMEOUT });
+      },
+      {
+        timeout,
+        message: `ValuePickerRotator "${this.id}" did not select ${JSON.stringify({ id, n })}`,
+      }
+    );
+
+    await this.close();
   }
 }

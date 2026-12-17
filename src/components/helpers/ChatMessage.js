@@ -3,6 +3,7 @@ import { BadgeComponent } from '../BadgeComponent.js';
 import { ButtonComponent } from '../ButtonComponent.js';
 import { DropDownMenuComponent } from '../DropDownMenuComponent.js';
 import { IconComponent } from '../IconComponent.js';
+import { clickAction, setActionChecked } from './actions.js';
 
 // One `items` entry, rendered as a bubble in a user group
 export class ChatMessage {
@@ -19,7 +20,7 @@ export class ChatMessage {
     this.root = parentRoot.locator(`.lx-chat-message[id="${this.domId}"]`);
   }
 
-  getId() {
+  async getId() {
     return this.id;
   }
 
@@ -78,5 +79,50 @@ export class ChatMessage {
 
   async getActionsMenu() {
     return DropDownMenuComponent.fromParent(this.root.locator('.lx-list-item-actions'));
+  }
+
+  // getActionsMenu() reads the menu id from the DOM, so it is called only for a rendered menu
+  async #actionMenus() {
+    return (await this.root
+      .locator('.lx-list-item-actions [data-component="lx-drop-down-menu"]')
+      .count()) > 0
+      ? [await this.getActionsMenu()]
+      : [];
+  }
+
+  /**
+   * Clicks the action with this action id, as a button or in the actions menu, wherever the
+   * component renders it. Rejects for a toggle action, which `setActionChecked` switches.
+   *
+   * @param {{ id: string }} action
+   * @param {{ timeout?: number }} [options]
+   */
+  async clickAction({ id }, { timeout } = {}) {
+    await clickAction({
+      button: this.getActionButton({ id }).getRoot(),
+      getMenus: () => this.#actionMenus(),
+      id,
+      timeout,
+      message: `ChatMessage "${this.id}" did not run action "${id}"`,
+    });
+  }
+
+  /**
+   * Switches the toggle action (`kind: 'toggle'`) with this action id on or off in the actions
+   * menu. Actions shown as buttons render a toggle action as a button.
+   *
+   * @param {{ id: string }} action
+   * @param {boolean} checked
+   * @param {{ timeout?: number }} [options]
+   */
+  async setActionChecked({ id }, checked, { timeout } = {}) {
+    await setActionChecked({
+      button: this.getActionButton({ id }).getRoot(),
+      getMenus: () => this.#actionMenus(),
+      id,
+      checked,
+      timeout,
+      message: `ChatMessage "${this.id}" did not switch action "${id}" ${checked ? 'on' : 'off'}`,
+    });
   }
 }

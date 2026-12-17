@@ -1,4 +1,4 @@
-import { BaseComponent, componentId } from './BaseComponent.js';
+import { BaseComponent } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 
 // Rendered in #modals only while open. `kind` 'warning' and 'error' carry role="alertdialog".
@@ -21,13 +21,13 @@ export class DialogComponent extends BaseComponent {
   async getCloseButton() {
     return new ButtonComponent({
       parent: this.getHeader(),
-      id: `${await componentId(this)}-close-button`,
+      id: `${await this.getId()}-close-button`,
     });
   }
 
   async getDescription() {
     return this.root.locator(
-      `:scope > article.lx-main > [id="${await componentId(this)}-description"]`
+      `:scope > article.lx-main > [id="${await this.getId()}-description"]`
     );
   }
 
@@ -43,7 +43,7 @@ export class DialogComponent extends BaseComponent {
   async getActionButton({ id }) {
     return new ButtonComponent({
       parent: this.getFooter(),
-      id: `${await componentId(this)}-action-${id}`,
+      id: `${await this.getId()}-action-${id}`,
     });
   }
 }

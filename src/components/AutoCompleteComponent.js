@@ -2,6 +2,16 @@ import { BaseComponent } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 import { AutoCompleteItem } from './helpers/AutoCompleteItem.js';
 
+import {
+  ATTEMPT_TIMEOUT,
+  DEFAULT_ACTION_TIMEOUT,
+  clickElement,
+  clickInPage,
+  readAttribute,
+  retry,
+  selectOption,
+} from './helpers/actions.js';
+
 export class AutoCompleteComponent extends BaseComponent {
   static component = 'lx-auto-complete';
 
@@ -93,5 +103,177 @@ export class AutoCompleteComponent extends BaseComponent {
   // query, so it is not matched
   getEmptyState() {
     return this.getPanel().locator('.lx-empty:not(.additional-text):has(.lx-highlighted-item)');
+  }
+
+  async #requireEnabled({ timeout = DEFAULT_ACTION_TIMEOUT, message }) {
+    await this.root.waitFor({ timeout });
+
+    const { readOnly } = await this.getState();
+
+    if (readOnly) {
+      throw new Error(`${message}: it is read-only`);
+    }
+
+    if (await this.getInput().isDisabled({ timeout })) {
+      throw new Error(`${message}: it is disabled`);
+    }
+  }
+
+  // kind="search" without items in mode="new" is a plain search field, which has no panel
+  async #hasPanel({ timeout = DEFAULT_ACTION_TIMEOUT }) {
+    return (await readAttribute(this.getInput(), 'role', { timeout })) === 'combobox';
+  }
+
+  // Not `aria-expanded`: in mode="new" it stays false while an open panel is loading, and another
+  // click would close the panel
+  #getOpened() {
+    return this.root.locator('.lx-autocomplete-default.lx-opened');
+  }
+
+  // The selected value or the placeholder covers the input, so the wrapper is clicked. A click is
+  // ignored while the component is loading, so it is repeated.
+  async #openMenu({ timeout, message }) {
+    await retry(
+      async () => {
+        if ((await this.#getOpened().count()) === 0) {
+          await clickElement(this.getInputWrapper());
+        }
+
+        await this.#getOpened().waitFor({ timeout: ATTEMPT_TIMEOUT });
+      },
+      { timeout, message }
+    );
+  }
+
+  /**
+   * Opens the panel, if it is not open yet, and waits until it is shown.
+   *
+   * @param {{ timeout?: number }} [options]
+   */
+  async open({ timeout } = {}) {
+    const component = await this.withId();
+    const message = `AutoCompleteComponent "${component.id}" did not open`;
+
+    await component.#requireEnabled({ timeout, message });
+
+    if (!(await component.#hasPanel({ timeout }))) {
+      throw new Error(`${message}: a search field without items has no panel`);
+    }
+
+    await component.#openMenu({ timeout, message });
+    await component.getPanel().waitFor({ timeout: timeout ?? DEFAULT_ACTION_TIMEOUT });
+  }
+
+  /**
+   * Closes the panel, if it is open. Only a click on the input itself closes it, and on touch
+   * devices the first click focuses the input and the second one closes the panel.
+   *
+   * @param {{ timeout?: number }} [options]
+   */
+  async close({ timeout } = {}) {
+    const component = await this.withId();
+
+    await retry(
+      async () => {
+        if ((await component.#getOpened().count()) > 0) {
+          await clickInPage(component.getInput());
+        }
+
+        await component.#getOpened().waitFor({ state: 'detached', timeout: ATTEMPT_TIMEOUT });
+        await component.getPanel().waitFor({ state: 'hidden', timeout: ATTEMPT_TIMEOUT });
+      },
+      { timeout, message: `AutoCompleteComponent "${component.id}" did not close` }
+    );
+  }
+
+  /**
+   * Opens the panel and types the query, replacing the previous one. Does not wait for the results:
+   * the search starts after a delay (`queryDebounce`), so wait for the expected option or for
+   * `getEmptyState()`.
+   *
+   * @param {string} query
+   * @param {{ timeout?: number }} [options]
+   */
+  async search(query, { timeout } = {}) {
+    const component = await this.withId();
+    const message = `AutoCompleteComponent "${component.id}" did not search for "${query}"`;
+
+    await component.#requireEnabled({ timeout, message });
+
+    // Opening clears the query, so the panel is opened first
+    if (await component.#hasPanel({ timeout })) {
+      await component.#openMenu({ timeout, message });
+    }
+
+    await component.getInput().fill(query, { timeout: timeout ?? DEFAULT_ACTION_TIMEOUT });
+  }
+
+  /**
+   * Opens the panel and selects an option by value id, exact label text or index. Pass `query` to
+   * type it first, for options that are loaded by a search. Single selection waits until the panel
+   * closes; multiple selection waits until the option is selected and leaves the panel open.
+   *
+   * @param {{ id?: string, name?: string, n?: number }} item
+   * @param {{ query?: string, timeout?: number }} [options]
+   */
+  async select({ id = null, name = null, n = null } = {}, { query, timeout } = {}) {
+    await this.#setSelected({ id, name, n }, true, { query, timeout });
+  }
+
+  /**
+   * Deselects an option the same way, leaving the panel open. Multiple selection only.
+   *
+   * @param {{ id?: string, name?: string, n?: number }} item
+   * @param {{ query?: string, timeout?: number }} [options]
+   */
+  async deselect({ id = null, name = null, n = null } = {}, { query, timeout } = {}) {
+    await this.#setSelected({ id, name, n }, false, { query, timeout });
+  }
+
+  async #setSelected({ id, name, n }, selected, { query, timeout }) {
+    const component = await this.withId();
+    const message = `AutoCompleteComponent "${component.id}" did not ${
+      selected ? 'select' : 'deselect'
+    } ${JSON.stringify({ id, name, n })}`;
+
+    // The results of the previous query stay in the panel until the new ones arrive
+    if (query !== undefined && id === null && name === null) {
+      throw new Error(`${message}: with a query, pass id or name instead of n`);
+    }
+
+    const option = component.getItem({ id, name, n }).getRoot();
+
+    if (query === undefined) {
+      await component.open({ timeout });
+    } else {
+      await component.search(query, { timeout });
+    }
+
+    try {
+      await option.waitFor({ timeout: timeout ?? DEFAULT_ACTION_TIMEOUT });
+    } catch (error) {
+      throw new Error(`${message}: the option was not found`, { cause: error });
+    }
+
+    // Only options of multiple selection hold a checkbox
+    const multiple = (await option.locator(':scope > [data-component="lx-checkbox"]').count()) > 0;
+
+    // Without any value the options have no `aria-selected`, and a click would select the option
+    if (multiple && !selected) {
+      const current = await readAttribute(option, 'aria-selected', {
+        timeout: timeout ?? DEFAULT_ACTION_TIMEOUT,
+      });
+
+      if (current !== 'true') return;
+    }
+
+    await selectOption({
+      option,
+      panel: component.getPanel(),
+      multiple,
+      selected,
+      timeout,
+      message,
+    });
   }
 }

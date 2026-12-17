@@ -1,4 +1,4 @@
-import { BaseComponent, componentId } from './BaseComponent.js';
+import { BaseComponent } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 
 // Rendered in #modals only while open, for both `kind` values
@@ -17,7 +17,7 @@ export class ModalComponent extends BaseComponent {
   async getCloseButton() {
     return new ButtonComponent({
       parent: this.getHeader(),
-      id: `${await componentId(this)}-close-button`,
+      id: `${await this.getId()}-close-button`,
     });
   }
 
@@ -37,7 +37,7 @@ export class ModalComponent extends BaseComponent {
   async getActionButton({ id }) {
     return new ButtonComponent({
       parent: this.getFooter(),
-      id: `${await componentId(this)}-action-${id}`,
+      id: `${await this.getId()}-action-${id}`,
     });
   }
 }

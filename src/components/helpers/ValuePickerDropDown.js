@@ -2,6 +2,7 @@
 import { ButtonComponent } from '../ButtonComponent.js';
 import { CheckboxComponent } from '../CheckboxComponent.js';
 import { IconComponent } from '../IconComponent.js';
+import { readAttribute, selectOption } from './actions.js';
 import { isTouchOnly } from './touch.js';
 
 class ValuePickerDropDownItem {
@@ -137,7 +138,7 @@ export class ValuePickerDropDown {
   }
 
   async open() {
-    if ((await this.root.getAttribute('aria-expanded')) !== 'true') {
+    if ((await readAttribute(this.root, 'aria-expanded')) !== 'true') {
       await this.#toggle();
     }
 
@@ -145,11 +146,46 @@ export class ValuePickerDropDown {
   }
 
   async close() {
-    if ((await this.root.getAttribute('aria-expanded')) === 'true') {
+    if ((await readAttribute(this.root, 'aria-expanded')) === 'true') {
       await this.#toggle();
     }
 
     await this.getPanel().waitFor({ state: 'detached' });
+  }
+
+  /**
+   * Opens the panel and selects an option by value id or index. Single selection waits until the
+   * panel closes; multiple selection waits until the option is selected and leaves it open.
+   *
+   * @param {{ id?: string, n?: number }} item
+   * @param {{ timeout?: number }} [options]
+   */
+  async select({ id = null, n = null } = {}, { timeout } = {}) {
+    await this.#setSelected({ id, n }, true, timeout);
+  }
+
+  /**
+   * Opens the panel and deselects an option by value id or index, leaving the panel open.
+   *
+   * @param {{ id?: string, n?: number }} item
+   * @param {{ timeout?: number }} [options]
+   */
+  async deselect({ id = null, n = null } = {}, { timeout } = {}) {
+    this.#requireMultiple('Deselect');
+
+    await this.#setSelected({ id, n }, false, timeout);
+  }
+
+  async #setSelected({ id, n }, selected, timeout) {
+    await this.open();
+    await selectOption({
+      option: this.getItem({ id, n }).getRoot(),
+      panel: this.getPanel(),
+      multiple: this.selectionKind === 'multiple',
+      selected,
+      timeout,
+      message: `ValuePickerDropDown "${this.id}" did not ${selected ? 'select' : 'deselect'} ${JSON.stringify({ id, n })}`,
+    });
   }
 
   async #toggle() {

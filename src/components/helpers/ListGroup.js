@@ -21,7 +21,7 @@ export class ListGroup {
     this.root = this.expander.getRoot();
   }
 
-  getId() {
+  async getId() {
     return this.id;
   }
 

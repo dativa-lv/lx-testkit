@@ -1,7 +1,8 @@
-import { BaseComponent, componentId } from './BaseComponent.js';
+import { BaseComponent } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 import { DropDownMenuComponent } from './DropDownMenuComponent.js';
 import { IconComponent } from './IconComponent.js';
+import { clickAction, setActionChecked } from './helpers/actions.js';
 
 export class EmptyStateComponent extends BaseComponent {
   static component = 'lx-empty-state';
@@ -30,7 +31,49 @@ export class EmptyStateComponent extends BaseComponent {
   async getActionsMenu() {
     return new DropDownMenuComponent({
       parent: this.#data,
-      id: `${await componentId(this)}-actions-menu`,
+      id: `${await this.getId()}-actions-menu`,
+    });
+  }
+
+  async #actionMenus() {
+    return [await this.getActionsMenu()];
+  }
+
+  /**
+   * Clicks the action with this action id, as a button or in the actions menu, wherever the
+   * component renders it. Rejects for a toggle action, which `setActionChecked` switches.
+   *
+   * @param {{ id: string }} action
+   * @param {{ timeout?: number }} [options]
+   */
+  async clickAction({ id }, { timeout } = {}) {
+    await clickAction({
+      button: this.getActionButton({ id }).getRoot(),
+      getMenus: () => this.#actionMenus(),
+      id,
+      timeout,
+      message: `EmptyStateComponent "${await this.getId()}" did not run action "${id}"`,
+    });
+  }
+
+  /**
+   * Switches the toggle action (`kind: 'toggle'`) with this action id on or off in the actions
+   * menu. Actions shown as buttons render a toggle action as a button.
+   *
+   * @param {{ id: string }} action
+   * @param {boolean} checked
+   * @param {{ timeout?: number }} [options]
+   */
+  async setActionChecked({ id }, checked, { timeout } = {}) {
+    await setActionChecked({
+      button: this.getActionButton({ id }).getRoot(),
+      getMenus: () => this.#actionMenus(),
+      id,
+      checked,
+      timeout,
+      message: `EmptyStateComponent "${await this.getId()}" did not switch action "${id}" ${
+        checked ? 'on' : 'off'
+      }`,
     });
   }
 }

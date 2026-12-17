@@ -5,12 +5,6 @@ function readId(root) {
   return root.evaluate((el) => el.getAttribute('data-id') || el.getAttribute('id'));
 }
 
-// For testkit's own getters, which derive inner ids from the component id: a component built with
-// `{ parent }` alone has none, so it is read from the root. Not exported from the package.
-export async function componentId(component) {
-  return component.getId() ?? readId(component.getRoot());
-}
-
 export class BaseComponent {
   // Subclasses declare their data-component as `static component = 'lx-…'`
   /** @type {string} */
@@ -55,7 +49,7 @@ export class BaseComponent {
       ? parent.locator(id ? `${componentSelector}:is(${idSelector})` : componentSelector)
       : page.locator(`${componentSelector}:is(${idSelector})`);
 
-    this.page = page;
+    this.page = page ?? parent.page();
     this.id = id;
     // `visibleOnly` matches only visible elements, for components rendered in several variants of
     // which CSS shows one, depending on the viewport width
@@ -63,8 +57,15 @@ export class BaseComponent {
     this.root = visibleOnly ? root.filter({ visible: true }) : root;
   }
 
-  // Builds the component from any locator at or inside its root. Reads the id from the DOM, as parts
-  // outside the root (poppers, panels) are found by it.
+  /**
+   * Builds the component from any locator at or inside its root. Reads the id from the DOM, as
+   * parts outside the root (poppers, panels) are found by it.
+   *
+   * @template {typeof BaseComponent} T
+   * @this {T}
+   * @param {Locator} locator
+   * @returns {Promise<InstanceType<T>>}
+   */
   static async from(locator) {
     const { component } = this;
 
@@ -83,15 +84,23 @@ export class BaseComponent {
       throw new Error(`${this.name}.from found a root without data-id or id`);
     }
 
-    const instance = new this({ page: locator.page(), id });
+    const instance = /** @type {InstanceType<T>} */ (new this({ page: locator.page(), id }));
     // Keeps the resolved root, so a repeated id elsewhere on the page cannot be matched instead
     instance.root = root;
 
     return instance;
   }
 
-  // Builds the component found inside `parent`, like `{ parent }` does, and reads its id like
-  // `from()`
+  /**
+   * Builds the component found inside `parent`, like `{ parent }` does, and reads its id like
+   * `from()`.
+   *
+   * @template {typeof BaseComponent} T
+   * @this {T}
+   * @param {Locator} parent
+   * @param {{ directChild?: boolean }} [options]
+   * @returns {Promise<InstanceType<T>>}
+   */
   static async fromParent(parent, { directChild = false } = {}) {
     if (typeof parent?.locator !== 'function') {
       throw new Error(`${this.name}.fromParent requires a parent locator`);
@@ -102,8 +111,33 @@ export class BaseComponent {
     return this.from(parent.locator(`${scope}[data-component="${this.component}"]`));
   }
 
-  getId() {
-    return this.id;
+  /**
+   * Returns the component id: the one it was built with, or, for a component built with
+   * `{ parent }` alone, the `data-id` or `id` read from its root.
+   *
+   * @returns {Promise<string | null>}
+   */
+  async getId() {
+    return this.id ?? readId(this.root);
+  }
+
+  /**
+   * Returns the component with its id: itself when it has one, or, for a component built with
+   * `{ parent }` alone, the same component built by `from()` with the id read from its root. For
+   * methods that find parts by the id, such as teleported panels.
+   *
+   * @template {BaseComponent} T
+   * @this {T}
+   * @returns {Promise<T>}
+   */
+  async withId() {
+    if (this.id) {
+      return this;
+    }
+
+    const Component = /** @type {typeof BaseComponent} */ (this.constructor);
+
+    return /** @type {T} */ (await Component.from(this.root));
   }
 
   getRoot() {

@@ -1,4 +1,4 @@
-import { BaseComponent, componentId } from './BaseComponent.js';
+import { BaseComponent } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 import { DropDownMenuComponent } from './DropDownMenuComponent.js';
 import { EmptyStateComponent } from './EmptyStateComponent.js';
@@ -39,12 +39,12 @@ export class CameraComponent extends BaseComponent {
   async getToolbar() {
     return new ToolbarComponent({
       parent: this.root,
-      id: `${await componentId(this)}-toolbar`,
+      id: `${await this.getId()}-toolbar`,
     });
   }
 
   async #getToolbarActionId(actionId) {
-    return `${await componentId(this)}-toolbar-action-${actionId}`;
+    return `${await this.getId()}-toolbar-action-${actionId}`;
   }
 
   async getSwitchCameraButton() {
@@ -92,14 +92,14 @@ export class CameraComponent extends BaseComponent {
   async getTakePhotoButton() {
     return new ButtonComponent({
       parent: this.root,
-      id: `${await componentId(this)}-take-photo`,
+      id: `${await this.getId()}-take-photo`,
     });
   }
 
   async getDeletePhotoButton() {
     return new ButtonComponent({
       parent: this.root,
-      id: `${await componentId(this)}-delete-photo`,
+      id: `${await this.getId()}-delete-photo`,
     });
   }
 
@@ -107,7 +107,7 @@ export class CameraComponent extends BaseComponent {
   async getErrorState() {
     return new EmptyStateComponent({
       parent: this.root,
-      id: `${await componentId(this)}-error-state`,
+      id: `${await this.getId()}-error-state`,
     });
   }
 

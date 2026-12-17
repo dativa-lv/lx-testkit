@@ -7,6 +7,58 @@ releases.
 Testkit versions track [LX/UI](https://github.com/dativa-lv/lx-ui) releases, because the locators
 follow LX/UI's markup. Upgrade both together.
 
+## 2.3.17 → 2.3.18
+
+### Breaking changes
+
+#### `getId()` is async
+
+**Affected components:** all components, and the wrappers they return: data grid rows, list items
+and groups, chat messages and the value picker rotator
+
+- `getId()` — is now _async_. Returns the id the component or wrapper was built with, or, for a
+  component built with `{ parent }` alone, the id read from its root instead of `null`. Await it: a
+  template literal without `await` gives `[object Promise]`.
+
+**Before:**
+
+```js
+const form = new FormComponent({ page, id: 'person' });
+const actionId = `${form.getId()}-action-save`;
+
+const row = await dataGrid.getRow({ n: 0 });
+const rowId = row.getId();
+```
+
+**After:**
+
+```js
+const form = new FormComponent({ page, id: 'person' });
+const actionId = `${await form.getId()}-action-save`;
+
+const row = await dataGrid.getRow({ n: 0 });
+const rowId = await row.getId();
+```
+
+#### `RowComponent`
+
+**Method changes**
+
+- `getActionButton({ id })`, `getActionToggle({ id })` — are now async. They derive the action id
+  from the row id, which they read from the DOM for a row built with `{ parent }` alone.
+
+**Before:**
+
+```js
+await row.getActionToggle({ id: 'edit' }).getRoot().click();
+```
+
+**After:**
+
+```js
+await (await row.getActionToggle({ id: 'edit' })).getRoot().click();
+```
+
 ## 2.3.16 → 2.3.17
 
 ### Breaking changes

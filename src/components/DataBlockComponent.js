@@ -1,10 +1,16 @@
-import { BaseComponent, componentId } from './BaseComponent.js';
+import { BaseComponent } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 import { CheckboxComponent } from './CheckboxComponent.js';
 import { DropDownMenuComponent } from './DropDownMenuComponent.js';
 import { IconComponent } from './IconComponent.js';
 import { LoaderComponent } from './LoaderComponent.js';
 import { RadioButtonComponent } from './RadioButtonComponent.js';
+import {
+  DEFAULT_ACTION_TIMEOUT,
+  clickAction,
+  setActionChecked,
+  setExpandedState,
+} from './helpers/actions.js';
 
 // Every inner part is looked up through direct children, so data blocks nested in the content
 // of another data block are not matched
@@ -85,8 +91,96 @@ export class DataBlockComponent extends BaseComponent {
   async getActionsMenu() {
     return new DropDownMenuComponent({
       parent: this.#actions,
-      id: `${await componentId(this)}-actions-menu`,
+      id: `${await this.getId()}-actions-menu`,
     });
+  }
+
+  /**
+   * Clicks the action with this action id: the button shown for a single action, or the action in
+   * the menu that holds two or more.
+   *
+   * @param {{ id: string }} action
+   * @param {{ timeout?: number }} [options]
+   */
+  async clickAction({ id }, { timeout } = {}) {
+    await clickAction({
+      button: this.getActionButton({ id }).getRoot(),
+      getMenus: async () => [await this.getActionsMenu()],
+      id,
+      timeout,
+      message: `DataBlockComponent "${await this.getId()}" did not run action "${id}"`,
+    });
+  }
+
+  /**
+   * Switches the toggle action (`kind: 'toggle'`) with this action id on or off in the
+   * actions menu. A single action renders as a button, so a toggle action needs two or more
+   * actions.
+   *
+   * @param {{ id: string }} action
+   * @param {boolean} checked
+   * @param {{ timeout?: number }} [options]
+   */
+  async setActionChecked({ id }, checked, { timeout } = {}) {
+    await setActionChecked({
+      button: this.getActionButton({ id }).getRoot(),
+      getMenus: async () => [await this.getActionsMenu()],
+      id,
+      checked,
+      timeout,
+      message: `DataBlockComponent "${await this.getId()}" did not switch action "${id}" ${
+        checked ? 'on' : 'off'
+      }`,
+    });
+  }
+
+  /**
+   * Expands or collapses the block with its header (`expandable`) and waits until the header's
+   * `aria-expanded` matches. The header is clicked in the page, because its name, icons and
+   * selection control cover it.
+   *
+   * @param {boolean} expanded
+   * @param {{ timeout?: number }} [options]
+   */
+  async setExpanded(expanded, { timeout } = {}) {
+    const header = this.getHeader();
+    const message = `DataBlockComponent "${await this.getId()}" did not ${
+      expanded ? 'expand' : 'collapse'
+    }`;
+    let state;
+
+    try {
+      state = await header.evaluate(
+        (el) => ({
+          expandable: el.hasAttribute('aria-expanded'),
+          disabled: el.closest('.lx-data-block-disabled, .lx-data-block-busy') !== null,
+        }),
+        undefined,
+        { timeout: timeout ?? DEFAULT_ACTION_TIMEOUT }
+      );
+    } catch (error) {
+      throw new Error(`${message}: the header was not found`, { cause: error });
+    }
+
+    if (!state.expandable) {
+      throw new Error(`${message}: the block is not expandable`);
+    }
+
+    if (state.disabled) {
+      throw new Error(`${message}: the block is disabled or busy`);
+    }
+
+    await setExpandedState({ header, expanded, timeout, message });
+  }
+
+  /** @param {{ timeout?: number }} [options] */
+  async expand(options) {
+    await this.setExpanded(true, options);
+  }
+
+  /** @param {{ timeout?: number }} [options] */
+  async collapse(options) {
+    await this.setExpanded(false, options);
   }
 
   // Shown while expanded

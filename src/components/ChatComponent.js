@@ -1,4 +1,4 @@
-import { BaseComponent, componentId } from './BaseComponent.js';
+import { BaseComponent } from './BaseComponent.js';
 import { ButtonComponent } from './ButtonComponent.js';
 import { EmptyStateComponent } from './EmptyStateComponent.js';
 import { TextAreaComponent } from './TextAreaComponent.js';
@@ -18,7 +18,7 @@ export class ChatComponent extends BaseComponent {
       throw new Error('ChatMessage requires id or n');
     }
 
-    const chatId = await componentId(this);
+    const chatId = await this.getId();
     const messageId =
       id ?? (await this.getMessages().nth(n).getAttribute('id')).slice(`${chatId}-message-`.length);
 
@@ -26,13 +26,13 @@ export class ChatComponent extends BaseComponent {
   }
 
   async getTypingIndicator() {
-    return new ChatTypingIndicator({ parentRoot: this.root, chatId: await componentId(this) });
+    return new ChatTypingIndicator({ parentRoot: this.root, chatId: await this.getId() });
   }
 
   async getEmptyState() {
     return new EmptyStateComponent({
       parent: this.root,
-      id: `${await componentId(this)}-empty-state`,
+      id: `${await this.getId()}-empty-state`,
     });
   }
 
@@ -40,21 +40,21 @@ export class ChatComponent extends BaseComponent {
   async getScrollDownButton() {
     return new ButtonComponent({
       parent: this.root,
-      id: `${await componentId(this)}-scroll-down`,
+      id: `${await this.getId()}-scroll-down`,
     });
   }
 
   async getMessageInput() {
     return new TextAreaComponent({
       parent: this.root,
-      id: `${await componentId(this)}-input`,
+      id: `${await this.getId()}-input`,
     });
   }
 
   async getSendButton() {
     return new ButtonComponent({
       parent: this.root,
-      id: `${await componentId(this)}-toolbar-action-send`,
+      id: `${await this.getId()}-toolbar-action-send`,
     });
   }
 }
