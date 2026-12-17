@@ -14,6 +14,15 @@ export class CalendarPickerBase extends BaseComponent {
     return `${this.getPrefixedId(name)}-calendar`;
   }
 
+  // Implemented by the subclasses
+  /**
+   * @param {string | null} [name]
+   * @returns {import('@playwright/test').Locator}
+   */
+  getInput(name = null) {
+    throw new Error('getInput is not implemented');
+  }
+
   async openCalendar(name = null) {
     const input = this.getInput(name);
 
@@ -39,7 +48,7 @@ export class CalendarPickerBase extends BaseComponent {
     if (await manualButton.isVisible()) {
       await manualButton.click();
       await this.getDropdownPanel(name).waitFor({ state: 'detached' });
-      await this.root.evaluate(() => document.activeElement?.blur());
+      await this.root.evaluate(() => /** @type {HTMLElement} */ (document.activeElement)?.blur());
       return;
     }
 

@@ -116,6 +116,7 @@ export class FileUploaderComponent extends BaseComponent {
         );
 
         const init = { bubbles: true, cancelable: true, dataTransfer };
+        /** @type {Event & { dataTransfer?: DataTransfer }} */
         let event = typeof DragEvent === 'function' ? new DragEvent(eventType, init) : null;
         // Some engines ignore `dataTransfer` in the DragEvent init
         if (event?.dataTransfer !== dataTransfer) {
