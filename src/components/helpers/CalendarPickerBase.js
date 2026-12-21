@@ -253,6 +253,39 @@ export class CalendarPickerBase extends BaseComponent {
     return this.getCalendarContainer(name).locator('.lx-time-list-viewport');
   }
 
+  // A value of a time column. Values sliding out of the column stay rendered until their transition
+  // ends, so they are left out
+  getTimeItem(column, value, name = null) {
+    return this.getTimeList(column, name)
+      .locator(
+        `.lx-time-list-item:is([data-value="${value}"], [data-value="0${value}"]):not([class*="-leave-active"])`
+      )
+      .first();
+  }
+
+  // The value in the middle of a time column
+  getFocusedTimeItem(column, name = null) {
+    return this.getTimeList(column, name)
+      .locator('.lx-time-list-item.is-focused:not([class*="-leave-active"])')
+      .first();
+  }
+
+  // Pass 'hours', 'minutes' or 'seconds'
+  getTimeScrollUpButton(column, name = null) {
+    return new ButtonComponent({
+      parent: this.getCalendarContainer(name),
+      id: `${this.getPrefixedId(name)}-${column}-scroll-up`,
+    });
+  }
+
+  // Pass 'hours', 'minutes' or 'seconds'
+  getTimeScrollDownButton(column, name = null) {
+    return new ButtonComponent({
+      parent: this.getCalendarContainer(name),
+      id: `${this.getPrefixedId(name)}-${column}-scroll-down`,
+    });
+  }
+
   getActiveTimeItem(name = null) {
     return this.getCalendarContainer(name).locator('.lx-time-list-item.lx-active').first();
   }

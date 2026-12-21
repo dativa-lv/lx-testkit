@@ -139,12 +139,21 @@ export async function selectOption({ option, panel, multiple, selected = true, t
     throw new Error(`${message}: single selection options cannot be deselected`);
   }
 
+  let isClicked = false;
+
   await retry(
     async () => {
+      // On a busy page the panel can close later than the attempt waits for it, after the click
+      // has selected the option
+      if (!multiple && isClicked && !(await panel.isVisible())) {
+        return;
+      }
+
       await option.waitFor({ timeout: ATTEMPT_TIMEOUT });
 
       if (!multiple) {
         await clickInPage(option);
+        isClicked = true;
         await panel.waitFor({ state: 'hidden', timeout: ATTEMPT_TIMEOUT });
         return;
       }

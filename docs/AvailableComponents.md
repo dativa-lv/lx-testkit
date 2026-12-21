@@ -411,6 +411,10 @@ Use `DateTimePickerComponent` for LX date time pickers.
 - `getTimePickerContainer()` - returns the calendar time picker container **locator**.
 - `getTimeList(column)` - returns the calendar time list viewport **locator**; pass `'hours'`, `'minutes'` or `'seconds'` for the scroll window of that column.
 - `getTimeLists()` - returns all calendar time list viewports (one per hours, minutes, seconds column) **locator**.
+- `getTimeItem(column, value)` - returns the item of a value in a time column **locator**; values sliding out of the column are left out.
+- `getFocusedTimeItem(column)` - returns the item in the middle of a time column **locator**.
+- `getTimeScrollUpButton(column)` - returns the scroll up button of a time column **component** (`ButtonComponent`); pass `'hours'`, `'minutes'` or `'seconds'`.
+- `getTimeScrollDownButton(column)` - returns the scroll down button of a time column **component** (`ButtonComponent`); pass `'hours'`, `'minutes'` or `'seconds'`.
 - `getActiveTimeItem()` - returns the active time list item **locator**.
 - `getMobileTimeButton()` - returns the mobile time selection toggle button **component** (`ButtonComponent`).
 - `getDropdownPanel()` - returns the dropdown panel **locator** around the calendar.
@@ -478,7 +482,9 @@ Both pickers share their calendar getters (`CalendarPickerBase`), so `DateTimeRa
 the calendar, layout button, today button, time list, curtain and manual input getters described for
 `DateTimePickerComponent` (for example `getCalendarHeader`, `getCalendarDayByNumber`, `getMonthLayoutButton`,
 `getTodayButton`, `getTimeList` and `getCurtain`). Each takes `name` for the legacy kind, which prefixes
-the calendar ids with `from-` or `till-`; `getTimeList` takes it as its second argument.
+the calendar ids with `from-` or `till-`; `getTimeList`, `getFocusedTimeItem`,
+`getTimeScrollUpButton` and `getTimeScrollDownButton` take it as their second argument, `getTimeItem` as
+its third.
 
 **Actions:**
 

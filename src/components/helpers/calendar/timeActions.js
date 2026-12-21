@@ -18,59 +18,49 @@ const TIME_MODES = ['time', 'time-full', 'date-time', 'date-time-full'];
  * scrolled with its buttons until the value shows. The values on the way are not clicked, as every
  * click sets the time.
  *
+ * Every step runs from here, as BrowserStack iOS does not wait for a promise that evaluate
+ * returns, so a loop in the page cannot report its result.
+ *
  * @param {CalendarPickerBase} picker
  * @param {{ column: string, value: number, timeout: number }} options
  * @returns {Promise<boolean>} `false` when the column does not offer the value now
  */
 async function pickTimeValue(picker, { column, value, timeout }) {
-  const list = picker.getTimeList(column);
+  const item = picker.getTimeItem(column, value);
+  const count = column === 'hours' ? 24 : 60;
+  let start = null;
+  let scrollButton = null;
 
-  const isPicked = await list.evaluate(
-    async (viewport, { id, target, count }) => {
-      // Values that slide out of the list stay rendered until their transition ends
-      const find = (selector) =>
-        /** @type {HTMLElement | null} */ (
-          viewport.querySelector(`.lx-time-list-item${selector}:not([class*="-leave-active"])`)
-        );
-      const getMiddle = () => Number(find('.is-focused')?.dataset.value);
-      const start = getMiddle();
-      const direction = (target - start + count) % count <= count / 2 ? 'down' : 'up';
-      const button = document.getElementById(`${id}-scroll-${direction}`);
+  for (let i = 0; i < count; i += 1) {
+    // evaluateAll does not wait, as the value is often not rendered yet
+    const classes = await item.evaluateAll((items) => items[0]?.className.split(/\s+/) ?? null);
 
-      for (let i = 0; i < count; i += 1) {
-        const item = find(`:is([data-value="${target}"], [data-value="0${target}"])`);
+    if (classes) {
+      if (classes.includes('is-disabled')) return false;
+      if (!classes.includes('lx-active')) await clickInPage(item, { timeout });
+      await item.and(picker.getTimeList(column).locator('.lx-active')).waitFor({ timeout });
+      return true;
+    }
 
-        if (item) {
-          if (item.classList.contains('is-disabled')) return false;
-          if (!item.classList.contains('lx-active')) item.click();
-          return true;
-        }
+    const middle = Number(
+      await picker.getFocusedTimeItem(column).getAttribute('data-value', { timeout })
+    );
 
-        button?.click();
-        await new Promise((resolve) => setTimeout(resolve));
+    // Scrolling skips the values that cannot be selected, and starts over after the last one
+    if (start !== null && middle === start) return false;
 
-        // Scrolling skips the values that cannot be selected, and starts over after the last one
-        if (getMiddle() === start) return false;
-      }
+    if (!scrollButton) {
+      start = middle;
+      scrollButton =
+        (value - middle + count) % count <= count / 2
+          ? picker.getTimeScrollDownButton(column)
+          : picker.getTimeScrollUpButton(column);
+    }
 
-      return false;
-    },
-    {
-      id: `${picker.getPrefixedId()}-${column}`,
-      target: value,
-      count: column === 'hours' ? 24 : 60,
-    },
-    { timeout }
-  );
-
-  if (isPicked) {
-    await list
-      .locator(`.lx-active:is([data-value="${value}"], [data-value="0${value}"])`)
-      .first()
-      .waitFor({ timeout });
+    await clickInPage(scrollButton.getRoot(), { timeout });
   }
 
-  return isPicked;
+  return false;
 }
 
 /**
@@ -139,7 +129,11 @@ export async function pickTime(
   requireInteger(minutes, { name: 'minutes', min: 0, max: 59, message });
 
   const picker = await getEditablePicker(target, { timeout, message });
-  const { mode, hasDropdown } = await openForEntry(picker, { modes: TIME_MODES, timeout, message });
+  const { mode, hasDropdown } = await openForEntry(picker, {
+    modes: TIME_MODES,
+    timeout,
+    message,
+  });
   const values = [
     { column: 'hours', value: hours },
     { column: 'minutes', value: minutes },
