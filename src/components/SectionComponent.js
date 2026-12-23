@@ -1,7 +1,7 @@
 import { BaseComponent } from './BaseComponent.js';
-import { ButtonComponent } from './ButtonComponent.js';
 import { DropDownMenuComponent } from './DropDownMenuComponent.js';
 import { RowComponent } from './RowComponent.js';
+import { getOwnActionButton } from './helpers/actionButton.js';
 import { clickAction, setActionChecked } from './helpers/actions.js';
 
 export class SectionComponent extends BaseComponent {
@@ -21,7 +21,7 @@ export class SectionComponent extends BaseComponent {
 
   // A single action renders as a button, more of them go into the actions menu
   getActionButton({ id }) {
-    return new ButtonComponent({ parent: this.getHeader(), id });
+    return getOwnActionButton({ parent: this.getHeader(), ownerId: this.id, id });
   }
 
   async getActionsMenu() {

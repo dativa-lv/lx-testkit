@@ -10,11 +10,6 @@ const execFileAsync = promisify(execFile);
 // mocks) against a minimal local fixture page, through the real evaluator
 // and report builder.
 //
-// This spawns a `node` child process for the scan itself (see
-// fixtures/runIntegrationScan.mjs) because Bun's own JS runtime currently
-// hangs when driving a real Chromium browser via Playwright - see
-// /memories/bun-playwright.md. `bun test` still orchestrates/asserts here.
-//
 // Requires a Playwright chromium browser to be installed
 // (`bunx playwright install chromium`).
 const scriptPath = path.resolve(
@@ -24,7 +19,7 @@ const scriptPath = path.resolve(
 
 describe('accessibility integration (real Playwright + axe)', () => {
   test('scans a real page and produces a contract-shaped report with real violations', async () => {
-    const { stdout } = await execFileAsync('node', [scriptPath], { timeout: 30000 });
+    const { stdout } = await execFileAsync(process.execPath, [scriptPath], { timeout: 30000 });
     const report = JSON.parse(stdout);
 
     expect(report.pages).toHaveLength(1);

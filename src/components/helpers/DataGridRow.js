@@ -7,8 +7,7 @@ import { RadioButtonComponent } from '../RadioButtonComponent.js';
 import { AppendableListItem } from './AppendableListItem.js';
 import { clickAction, setActionChecked } from './actions.js';
 
-// One grid row, in either layout. Row ids are not unique across grids, so the row is always looked
-// up inside its own grid.
+// One grid row, in either layout
 class DataGridRow {
   /** @param {Record<string, any>} options */
   constructor({ root, gridId, hasSelecting, selectionKind, id }) {
@@ -28,13 +27,17 @@ class DataGridRow {
     return this.root;
   }
 
+  get selectionControlId() {
+    return `select-${this.gridId}-${this.id}`;
+  }
+
   // Not rendered for rows that are not selectable (`selectableAttribute`)
   getSelectionControl() {
     if (!this.hasSelecting) {
       throw new Error('Selection control is not available for hasSelecting: false');
     }
 
-    const id = `select-${this.gridId}-${this.id}`;
+    const id = this.selectionControlId;
 
     switch (this.selectionKind) {
       case 'single':
@@ -52,7 +55,7 @@ export class DataGridTableRow extends DataGridRow {
   constructor({ gridRoot, ...rest }) {
     super({
       ...rest,
-      root: gridRoot.locator(`.lx-grid-content > [role="row"][id="row-${rest.id}"]`),
+      root: gridRoot.locator(`.lx-grid-content > [role="row"][id="${rest.gridId}-row-${rest.id}"]`),
     });
   }
 
@@ -132,6 +135,11 @@ export class DataGridListRow extends DataGridRow {
     super({ ...rest, root: item.getRoot() });
     // The data block reads its own id when needed, so it can be built in the constructor
     this.#dataBlock = new DataBlockComponent({ parent: item.getRoot(), directChild: true });
+  }
+
+  // The hidden table stays rendered, so the list ids have their own suffix
+  get selectionControlId() {
+    return `${super.selectionControlId}-responsive`;
   }
 
   // Cells are the values without their labels, so they read the same as table cells

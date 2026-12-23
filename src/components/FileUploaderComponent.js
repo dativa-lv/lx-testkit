@@ -57,9 +57,15 @@ export class FileUploaderComponent extends BaseComponent {
     }
 
     const { mode } = await this.getState();
-    const itemId = id ?? (await this.getItems().nth(n).getAttribute('id'));
+    const prefix = `${await this.getId()}-file-`;
+    const domId = id ? `${prefix}${id}` : await this.getItems().nth(n).getAttribute('id');
 
-    return new FileUploaderItem({ parentRoot: this.getItemsWrapper(), mode, id: itemId });
+    return new FileUploaderItem({
+      parentRoot: this.getItemsWrapper(),
+      mode,
+      id: id ?? domId.slice(prefix.length),
+      domId,
+    });
   }
 
   getToolbar() {

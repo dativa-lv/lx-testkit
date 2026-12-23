@@ -7,6 +7,69 @@ releases.
 Testkit versions track [LX/UI](https://github.com/dativa-lv/lx-ui) releases, because the locators
 follow LX/UI's markup. Upgrade both together.
 
+## 2.3.18 → 2.4
+
+### Breaking changes
+
+#### `ListComponent`, `DataGridComponent`
+
+LX/UI now starts the DOM ids of list items, groups, grid rows, badges and selection actions with the
+id of their list or grid. The getters still take the plain ids and `getId()` still returns them, so
+only your own `[id="…"]` selectors need changing (see the LX/UI migration guide).
+
+**Method changes**
+
+- `ListComponent.getSelectionActionButton({ id })` — now _async_.
+- `DataGridComponent.getSelectionActionButton({ id })` — now _async_.
+- `DataGridComponent.getBadge({ id })` — now _async_.
+
+**Before:**
+
+```js
+await dataGrid.getSelectionActionButton({ id: 'delete' }).getRoot().click();
+await expect(dataGrid.getBadge({ id: 'new' }).getRoot()).toBeVisible();
+```
+
+**After:**
+
+```js
+await (await dataGrid.getSelectionActionButton({ id: 'delete' })).getRoot().click();
+await expect((await dataGrid.getBadge({ id: 'new' })).getRoot()).toBeVisible();
+```
+
+#### Actions, menus, rotator and file items
+
+LX/UI also prefixes the ids of single actions (data block, section, empty state, appendable list),
+drop down menu items and groups, rotator menu items and uploaded files. The getters, `clickAction()`
+and `setActionChecked()` still take the plain ids, so only your own `[id="…"]` selectors and components
+built with an action id need changing.
+
+**Before:**
+
+```js
+new ButtonComponent({ parent: menu.getPanel(), id: 'edit' });
+```
+
+**After:**
+
+```js
+menu.getActionButton({ id: 'edit' });
+```
+
+#### `StateDisplayComponent`
+
+- `getEmptyValue()` — new. The root is now rendered without a value too, with the empty value inside.
+
+#### Playwright 1.65
+
+Testkit now requires `@playwright/test` 1.65 or later (1.55 before), the first version with
+[official Bun support](https://playwright.dev/docs/release-notes#version-165). Update the Playwright
+browsers and the CI image together with it.
+
+#### `testkit-a11y`
+
+The command runs under Bun and no longer needs Node.
+
 ## 2.3.17 → 2.3.18
 
 ### Breaking changes

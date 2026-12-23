@@ -69,7 +69,7 @@ export class ValuePickerRotator {
     }
 
     if (id) {
-      return new ButtonComponent({ parent: this.getPanel(), id: `${id}-item-button` });
+      return new ButtonComponent({ parent: this.getPanel(), id: `${this.id}-item-${id}-button` });
     }
 
     const button = new ButtonComponent({ parent: this.getPanel() });
@@ -124,10 +124,10 @@ export class ValuePickerRotator {
 
     await this.open();
 
-    // Menu item buttons carry the id `<valueId>-item-button`, rotator items `<pickerId>-item-<valueId>`
+    // Menu item buttons carry the id of their rotator item with `-button` at the end
     const buttonId = await button.getAttribute('id');
-    const valueId = buttonId.slice(0, -'-item-button'.length);
-    const shownItem = matching(this.getCurrentItem(), `[id="${this.id}-item-${valueId}"]`);
+    const itemId = buttonId.slice(0, -'-button'.length);
+    const shownItem = matching(this.getCurrentItem(), `[id="${itemId}"]`);
 
     await retry(
       async () => {

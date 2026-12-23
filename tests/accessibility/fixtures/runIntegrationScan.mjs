@@ -1,10 +1,6 @@
 // Real (non-mocked) Playwright + axe-core scan against a local fixture page.
 // Runs the actual production runner/evaluator/report-builder code and prints
 // the resulting report as JSON on stdout.
-//
-// This is executed as a child `node` process (see integration.real.test.js)
-// because Bun's own JS runtime currently hangs on page.goto() when driving a
-// real Chromium browser.
 import { createServer } from 'node:http';
 import { runAccessibilityChecks } from '../../../src/accessibility/runner/AccessibilityRunner.js';
 import { evaluateAxeResults } from '../../../src/accessibility/wcag/evaluator.js';

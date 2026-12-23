@@ -49,15 +49,17 @@ export class DropDownMenuComponent extends BaseComponent {
   }
 
   getActionButton({ id }) {
-    return new ButtonComponent({ parent: this.getPanel(), id });
+    return new ButtonComponent({ parent: this.getPanel(), id: `${this.id}-action-${id}` });
   }
 
   getActionToggle({ id }) {
-    return new ToggleComponent({ parent: this.getPanel(), id });
+    return new ToggleComponent({ parent: this.getPanel(), id: `${this.id}-action-${id}` });
   }
 
   getGroupLabel({ groupId }) {
-    return this.getPanel().locator(`.lx-dropdown-menu-group .lx-label[id="${groupId}-group"]`);
+    return this.getPanel().locator(
+      `.lx-dropdown-menu-group .lx-label[id="${this.id}-${groupId}-group"]`
+    );
   }
 
   // Missing when the menu has no actions and no panel slot

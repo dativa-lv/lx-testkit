@@ -2,7 +2,7 @@
 import { ButtonComponent } from '../ButtonComponent.js';
 
 export class FileUploaderItem {
-  constructor({ parentRoot, mode, id }) {
+  constructor({ parentRoot, mode, id, domId }) {
     if (!id) {
       throw new Error('FileUploaderItem requires id');
     }
@@ -11,8 +11,9 @@ export class FileUploaderItem {
     this.parentRoot = parentRoot;
     this.mode = mode;
     this.id = id;
+    this.domId = domId;
     /** @type {Locator} */
-    this.root = this.parentRoot.locator(`[data-container="file-uploader-item"][id="${id}"]`);
+    this.root = this.parentRoot.locator(`[data-container="file-uploader-item"][id="${domId}"]`);
   }
 
   getRoot() {
@@ -54,7 +55,7 @@ export class FileUploaderItem {
   }
 
   getRemoveButton() {
-    return new ButtonComponent({ parent: this.root, id: `${this.id}-remove-button` });
+    return new ButtonComponent({ parent: this.root, id: `${this.domId}-remove-button` });
   }
 
   getInfoButton() {
@@ -65,12 +66,12 @@ export class FileUploaderItem {
           parent: this.root.locator(
             '.small-preview .lx-file-preview, .lx-uploaded-file-preview-wrapper:not(.small-preview) .lx-file-addition-data-wrapper'
           ),
-          id: `${this.id}-info-button`,
+          id: `${this.domId}-info-button`,
         });
       case 'compact':
         return new ButtonComponent({
           parent: this.root.locator('.lx-list-item-actions'),
-          id: `${this.id}-info-button`,
+          id: `${this.domId}-info-button`,
         });
       default:
         throw new Error(`Unknown mode: ${this.mode}`);
@@ -82,6 +83,6 @@ export class FileUploaderItem {
   }
 
   getInvalidationMessage() {
-    return this.root.locator(`[id="${this.id}-invalidation-message"]`);
+    return this.root.locator(`[id="${this.domId}-invalidation-message"]`);
   }
 }

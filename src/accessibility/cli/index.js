@@ -1,7 +1,6 @@
-#!/usr/bin/env node
+#!/usr/bin/env bun
 import { parseArgs } from 'node:util';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { loadAccessibilityConfig } from '../config/loadConfig.js';
 import { runAccessibilityChecks } from '../runner/AccessibilityRunner.js';
 import { evaluateAxeResults } from '../wcag/evaluator.js';
@@ -135,26 +134,6 @@ export async function main(argv = process.argv.slice(2)) {
   return 0;
 }
 
-if (typeof globalThis.Bun !== 'undefined') {
-  const { spawnSync } = await import('node:child_process');
-
-  const result = spawnSync(
-    'node',
-    [fileURLToPath(import.meta.url), ...process.argv.slice(2)],
-    {
-      stdio: 'inherit',
-    }
-  );
-
-  if (result.error) {
-    console.error(
-      `Could not start Node: ${result.error.message}`
-    );
-    process.exit(1);
-  }
-
-  process.exit(result.status ?? 1);
+if (import.meta.main) {
+  process.exit(await main());
 }
-
-const code = await main();
-process.exit(code);

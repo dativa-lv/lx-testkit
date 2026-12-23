@@ -1,4 +1,5 @@
 import { BaseComponent } from './BaseComponent.js';
+import { EmptyValueComponent } from './EmptyValueComponent.js';
 import { IconComponent } from './IconComponent.js';
 
 export class StateDisplayComponent extends BaseComponent {
@@ -11,5 +12,10 @@ export class StateDisplayComponent extends BaseComponent {
   // Covers every displayShape: circle and diamond are icons too, not CSS shapes.
   getIcon() {
     return new IconComponent({ parent: this.root });
+  }
+
+  // Shown instead of the state when there is no value
+  getEmptyValue() {
+    return new EmptyValueComponent({ parent: this.root });
   }
 }

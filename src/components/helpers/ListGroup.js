@@ -1,7 +1,7 @@
 /** @import { Locator } from '@playwright/test' */
 import { ButtonComponent } from '../ButtonComponent.js';
 import { ExpanderComponent } from '../ExpanderComponent.js';
-import { ListItem } from './ListItem.js';
+import { ListItem, readItemId } from './ListItem.js';
 
 // One `groupDefinitions` entry, rendered as an expander that holds the group items
 export class ListGroup {
@@ -10,13 +10,12 @@ export class ListGroup {
       throw new Error('ListGroup requires id');
     }
 
+    this.listId = listId;
     this.kind = kind;
     this.hasSelecting = hasSelecting;
     this.selectionKind = selectionKind;
     this.id = `${id}`;
-    // Draggable group expanders are prefixed with the list id; other kinds use the bare group id
-    const expanderId = kind === 'draggable' ? `${listId}-${this.id}-group` : this.id;
-    this.expander = new ExpanderComponent({ parent: parentRoot, id: expanderId });
+    this.expander = new ExpanderComponent({ parent: parentRoot, id: `${listId}-${this.id}-group` });
     /** @type {Locator} */
     this.root = this.expander.getRoot();
   }
@@ -37,7 +36,7 @@ export class ListGroup {
   getSelectButton() {
     return new ButtonComponent({
       parent: this.root.locator(':scope > .lx-expander-head .lx-expander-head-actions'),
-      id: 'selectGroup',
+      id: `${this.listId}-${this.id}-group-action-select-group`,
     });
   }
 
@@ -50,12 +49,11 @@ export class ListGroup {
       throw new Error('ListGroup.getItem requires id or n');
     }
 
-    const itemId =
-      id ??
-      (await this.getItems().nth(n).locator(':scope > .lx-list-item-wrapper').getAttribute('id'));
+    const itemId = id ?? (await readItemId(this.getItems().nth(n), this.listId));
 
     return new ListItem({
       parentRoot: this.expander.getBody(),
+      listId: this.listId,
       kind: this.kind,
       hasSelecting: this.hasSelecting,
       selectionKind: this.selectionKind,

@@ -17,8 +17,20 @@ import {
 
 const MOVE_DIRECTIONS = ['first', 'up', 'down', 'last'];
 
+/**
+ * Reads the item id (the `idAttribute` value) of a list item from its DOM id `<listId>-item-<id>`.
+ *
+ * @param {Locator} item
+ * @param {string} listId
+ */
+export async function readItemId(item, listId) {
+  const domId = await item.locator(':scope > .lx-list-item-wrapper').getAttribute('id');
+
+  return domId.slice(`${listId}-item-`.length);
+}
+
 export class ListItem {
-  constructor({ parentRoot, kind, hasSelecting, selectionKind, id = null }) {
+  constructor({ parentRoot, listId, kind, hasSelecting, selectionKind, id = null }) {
     if (id === null) {
       throw new Error('ListItem requires id');
     }
@@ -29,9 +41,10 @@ export class ListItem {
     this.hasSelecting = hasSelecting;
     this.selectionKind = selectionKind;
     this.id = `${id}`;
+    this.domId = `${listId}-item-${this.id}`;
     /** @type {Locator} */
     this.root = parentRoot.locator(
-      `[data-container="list-item"]:has(> .lx-list-item-wrapper[id="${this.id}"])`
+      `[data-container="list-item"]:has(> .lx-list-item-wrapper[id="${this.domId}"])`
     );
     this.wrapper = this.root.locator(':scope > .lx-list-item-wrapper');
   }
@@ -76,11 +89,11 @@ export class ListItem {
 
   // One visible action renders as a button, more of them go into the actions menu
   getActionButton({ id }) {
-    return new ButtonComponent({ parent: this.wrapper, id: `${this.id}-action-${id}` });
+    return new ButtonComponent({ parent: this.wrapper, id: `${this.domId}-action-${id}` });
   }
 
   async getActionsMenu() {
-    return new DropDownMenuComponent({ parent: this.wrapper, id: `${this.id}-actions-menu` });
+    return new DropDownMenuComponent({ parent: this.wrapper, id: `${this.domId}-actions-menu` });
   }
 
   /**
@@ -229,7 +242,7 @@ export class ListItem {
     // Narrow: the opened item is the parent row. Wide: the children render next to the item row.
     const shown = narrow
       ? this.parentRoot.locator(
-          `.tree-item-small-parent > [data-container="list-item"] > .lx-list-item-wrapper[id="${this.id}"]`
+          `.tree-item-small-parent > [data-container="list-item"] > .lx-list-item-wrapper[id="${this.domId}"]`
         )
       : this.root.locator('xpath=../..').locator(':scope > .tree-item').first();
     const loader = this.getLoader().getRoot();
@@ -292,14 +305,14 @@ export class ListItem {
   getReloadButton() {
     this.#requireKind('Reload button', 'treelist');
 
-    return new ButtonComponent({ parent: this.parentRoot, id: `${this.id}-reload` });
+    return new ButtonComponent({ parent: this.parentRoot, id: `${this.domId}-reload` });
   }
 
   getLoadingError() {
     this.#requireKind('Loading error', 'treelist');
 
     return this.parentRoot.locator(
-      `.tree-item-invalid:has([id="${this.id}-reload"]) > .invalid-text`
+      `.tree-item-invalid:has([id="${this.domId}-reload"]) > .invalid-text`
     );
   }
 }

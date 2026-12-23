@@ -339,10 +339,10 @@ instead of the table (`state.layout = 'list'`). The row getters work the same in
 - `getRoot()` - returns the data grid component root **locator**.
 - `getLabel()` - returns the header label **locator** (`showHeader`).
 - `getDescription()` - returns the header description **locator** (`showHeader`).
-- `getBadge({ id })` - returns one header badge **component** (`BadgeComponent`) by `badgeDefinitions` id.
+- `getBadge({ id })` - returns one header badge **component** (`BadgeComponent`) by `badgeDefinitions` id. _Async_.
 - `getToolbar()` - returns the toolbar **component** (`ToolbarComponent`), which holds the search, the toolbar actions and the select all button (`hasSelecting`; for `selectionKind = 'single'` only while a row is selected, to clear the selection). _Async_.
 - `getSelectionStatus()` - returns the selected rows count **locator** in the toolbar, shown while rows are selected.
-- `getSelectionActionButton({ id })` - returns a selection action button **component** (`ButtonComponent`) by `selectionActionDefinitions` id, shown while rows are selected.
+- `getSelectionActionButton({ id })` - returns a selection action button **component** (`ButtonComponent`) by `selectionActionDefinitions` id, shown while rows are selected. _Async_.
 - `getSelectionActionsMenu()` - returns the selection actions **component** (`DropDownMenuComponent`), which narrow screens show instead of the buttons when there is more than one selection action. _Async_.
 - `getColumnHeaders()` - returns a **locator** matching every column header.
 - `getColumnHeader({ id })` - returns one column header **locator** by column id (carries `aria-sort`).
@@ -543,7 +543,7 @@ look it up at page level through the component id (`id` is required for them).
 - `getActionButton({ id })` - returns one action button **component** (`ButtonComponent`).
 - `getActionToggle({ id })` - returns one toggle action **component** (`ToggleComponent`).
 - `hasAction({ id })` - resolves whether the panel renders the action, read from the menu state, so the menu does not need to be open. _Async_.
-- `getGroupLabel({ groupId })` - returns the group label **locator** for a `groupDefinitions` group.
+- `getGroupLabel({ groupId })` - returns the group label **locator** for an `actionGroupDefinitions` group.
 - `getPanelContent()` - returns the inner `.lx-dropdown-panel` **locator**; missing when the menu has no actions and no panel slot.
 
 **Actions:**
@@ -863,7 +863,7 @@ flat list of matches.
   - `getItem({ id, n })` - see `getItem({ id, n })` above, within the group. _Async_.
 - `getToolbar()` - returns the toolbar **component** (`ToolbarComponent`). _Async_.
 - `getSelectionStatus()` - returns the selected item count **locator**, shown while items are selected.
-- `getSelectionActionButton({ id })` - returns a `selectionActionDefinitions` button **component** (`ButtonComponent`), shown while items are selected.
+- `getSelectionActionButton({ id })` - returns a `selectionActionDefinitions` button **component** (`ButtonComponent`), shown while items are selected. _Async_.
 - `getSelectionActionsMenu()` - returns the selection actions **component** (`DropDownMenuComponent`) used instead of the buttons in a narrow list. _Async_.
 - `getTreeBackButton()` - returns the back button **component** (`ButtonComponent`) of the opened level in the narrow treelist layout. Only for `kind = 'treelist'`. _Async_.
 - `getEmptyState()` - returns the empty state **component** (`EmptyStateComponent`), shown for an empty list (with `emptyStateIcon` and `emptyStateActionDefinitions`). _Async_.
@@ -1157,6 +1157,7 @@ Use `StateDisplayComponent` for LX state displays.
 - `getRoot()` - returns the state display component root **locator**.
 - `getLabel()` - returns the state label **locator**.
 - `getIcon()` - returns the state icon **component** (`IconComponent`), for every `displayShape`.
+- `getEmptyValue()` - returns the empty value **component** (`EmptyValueComponent`), shown when there is no value.
 
 ---
 

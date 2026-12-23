@@ -85,8 +85,9 @@ Exit codes:
 - `0` - the scan itself ran successfully (config loaded, pages scanned, report written) - regardless of whether accessibility violations were found. Check the generated report for findings.
 - `1` - a configuration or runtime error prevented the scan from completing (invalid config, unknown `--page` filter, Playwright/axe failure, etc.).
 
-> **Note:** When invoked through Bun, `testkit-a11y` runs under Node because
-> Playwright requires it. Ensure `node` is on your `PATH`.
+> **Note:** `testkit-a11y` runs under [Bun](https://bun.com/); Node is not needed. It needs
+> `@playwright/test` 1.65 or later, the first version with
+> [official Bun support](https://playwright.dev/docs/release-notes#version-165).
 
 ## Configuration reference
 

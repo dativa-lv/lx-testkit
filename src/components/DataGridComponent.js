@@ -33,8 +33,11 @@ export class DataGridComponent extends BaseComponent {
     return this.root.locator(':scope > header > .lx-description');
   }
 
-  getBadge({ id }) {
-    return new BadgeComponent({ parent: this.root.locator(':scope > header'), id });
+  async getBadge({ id }) {
+    return new BadgeComponent({
+      parent: this.root.locator(':scope > header'),
+      id: `${await this.getId()}-badge-${id}`,
+    });
   }
 
   async getToolbar() {
@@ -51,8 +54,11 @@ export class DataGridComponent extends BaseComponent {
 
   // Shown in the toolbar while rows are selected. A single selection action with an icon stays a
   // button on narrow screens; otherwise narrow screens show the actions in a menu.
-  getSelectionActionButton({ id }) {
-    return new ButtonComponent({ parent: this.root.locator('.selection-action-buttons'), id });
+  async getSelectionActionButton({ id }) {
+    return new ButtonComponent({
+      parent: this.root.locator('.selection-action-buttons'),
+      id: `${await this.getId()}-selection-action-${id}`,
+    });
   }
 
   async getSelectionActionsMenu() {
@@ -134,7 +140,7 @@ export class DataGridComponent extends BaseComponent {
       )
       .getAttribute('id');
 
-    return id.replace(/^row-/, '');
+    return id.slice(`${await this.getId()}-row-`.length);
   }
 
   /**
@@ -158,12 +164,11 @@ export class DataGridComponent extends BaseComponent {
       layout === 'list'
         ? content.locator('.lx-appendable-list-item')
         : content.locator(':scope > [role="row"]');
-    const target =
-      n !== null
-        ? rows.and(content.page().locator(`[data-index="${n}"]`))
-        : rows.and(
-            content.page().locator(layout === 'list' ? `[data-id="${id}"]` : `[id="row-${id}"]`)
-          );
+    const idSelector =
+      layout === 'list' ? `[data-id="${id}"]` : `[id="${await this.getId()}-row-${id}"]`;
+    const target = rows.and(
+      content.page().locator(n === null ? idSelector : `[data-index="${n}"]`)
+    );
     const virtualized = await content.evaluate(
       (el) =>
         el.classList.contains('lx-grid-content-virtualized') ||

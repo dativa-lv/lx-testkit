@@ -14,7 +14,7 @@
       },
       "peerDependencies": {
         "@dativa-lv/lx-ui": "2.3.18",
-        "@playwright/test": "^1.55.0",
+        "@playwright/test": "^1.65.0",
       },
       "optionalPeers": [
         "@dativa-lv/lx-ui",

@@ -6,7 +6,7 @@ import { ToolbarComponent } from './ToolbarComponent.js';
 import { EmptyStateComponent } from './EmptyStateComponent.js';
 import { SkipLinkComponent } from './SkipLinkComponent.js';
 import { ListGroup } from './helpers/ListGroup.js';
-import { ListItem } from './helpers/ListItem.js';
+import { ListItem, readItemId } from './helpers/ListItem.js';
 import { DEFAULT_ACTION_TIMEOUT } from './helpers/actions.js';
 import { revealInView, scrollUntilRendered } from './helpers/scroll.js';
 
@@ -23,11 +23,17 @@ export class ListComponent extends BaseComponent {
     }
 
     const { kind, hasSelecting, selectionKind } = await this.getState();
-    const itemId =
-      id ??
-      (await this.getItems().nth(n).locator(':scope > .lx-list-item-wrapper').getAttribute('id'));
+    const listId = await this.getId();
+    const itemId = id ?? (await readItemId(this.getItems().nth(n), listId));
 
-    return new ListItem({ parentRoot: this.root, kind, hasSelecting, selectionKind, id: itemId });
+    return new ListItem({
+      parentRoot: this.root,
+      listId,
+      kind,
+      hasSelecting,
+      selectionKind,
+      id: itemId,
+    });
   }
 
   /**
@@ -71,10 +77,7 @@ export class ListComponent extends BaseComponent {
 
     await revealInView({ target, missing: 'the item is not in the list', timeout, message });
 
-    const itemId =
-      id ?? (await target.locator(':scope > .lx-list-item-wrapper').getAttribute('id'));
-
-    return this.getItem({ id: itemId });
+    return this.getItem({ id: id ?? (await readItemId(target, await this.getId())) });
   }
 
   getGroups() {
@@ -105,8 +108,11 @@ export class ListComponent extends BaseComponent {
   }
 
   // Wide lists show the selection actions as buttons, narrow ones (`.is-narrow`) in a menu
-  getSelectionActionButton({ id }) {
-    return new ButtonComponent({ parent: this.root.locator('.selection-action-buttons'), id });
+  async getSelectionActionButton({ id }) {
+    return new ButtonComponent({
+      parent: this.root.locator('.selection-action-buttons'),
+      id: `${await this.getId()}-selection-action-${id}`,
+    });
   }
 
   async getSelectionActionsMenu() {

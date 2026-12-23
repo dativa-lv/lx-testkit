@@ -1,10 +1,10 @@
 import { BaseComponent } from './BaseComponent.js';
-import { ButtonComponent } from './ButtonComponent.js';
 import { CheckboxComponent } from './CheckboxComponent.js';
 import { DropDownMenuComponent } from './DropDownMenuComponent.js';
 import { IconComponent } from './IconComponent.js';
 import { LoaderComponent } from './LoaderComponent.js';
 import { RadioButtonComponent } from './RadioButtonComponent.js';
+import { getOwnActionButton } from './helpers/actionButton.js';
 import {
   DEFAULT_ACTION_TIMEOUT,
   clickAction,
@@ -80,10 +80,9 @@ export class DataBlockComponent extends BaseComponent {
     }
   }
 
-  // Rendered with exactly one action. Action ids are not scoped by the block id, so the button is
-  // looked up inside the block.
+  // Rendered with exactly one action
   getActionButton({ id }) {
-    return new ButtonComponent({ parent: this.#actions, id });
+    return getOwnActionButton({ parent: this.#actions, ownerId: this.id, id });
   }
 
   // Rendered with two or more actions. Its `getActionButton({ id })` returns the menu actions by

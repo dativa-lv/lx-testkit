@@ -1,7 +1,7 @@
 import { BaseComponent } from './BaseComponent.js';
-import { ButtonComponent } from './ButtonComponent.js';
 import { DropDownMenuComponent } from './DropDownMenuComponent.js';
 import { IconComponent } from './IconComponent.js';
+import { getOwnActionButton } from './helpers/actionButton.js';
 import { clickAction, setActionChecked } from './helpers/actions.js';
 
 export class EmptyStateComponent extends BaseComponent {
@@ -25,7 +25,11 @@ export class EmptyStateComponent extends BaseComponent {
 
   // Up to three actions render as buttons, more of them go into the actions menu
   getActionButton({ id }) {
-    return new ButtonComponent({ parent: this.#data.locator('.lx-empty-state-buttons'), id });
+    return getOwnActionButton({
+      parent: this.#data.locator('.lx-empty-state-buttons'),
+      ownerId: this.id,
+      id,
+    });
   }
 
   async getActionsMenu() {
