@@ -627,6 +627,7 @@ Use `ExpanderComponent` for LX expanders.
 - `getBody()` - returns the expandable body **locator**.
 - `getLabel()` - returns the expander label **locator**.
 - `getDescription()` - returns the expander description **locator**.
+- `getIcon()` - returns the header icon **component** (`IconComponent`).
 - `getChevronIcon()` - returns the chevron icon **component** (`IconComponent`).
 - `getInvalidationMessage()` - returns the invalidation message **locator**.
 - `getBadge()` - returns the badge **component** (`BadgeComponent`).

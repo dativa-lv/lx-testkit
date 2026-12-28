@@ -7,31 +7,35 @@ export class ExpanderComponent extends BaseComponent {
   static component = 'lx-expander';
 
   getHeader() {
-    return this.root.locator('header.lx-head');
+    return this.root.locator(':scope > .lx-expander-head > header');
   }
 
   getBody() {
-    return this.root.locator('article.lx-body');
+    return this.root.locator(':scope > article.lx-body');
   }
 
   getLabel() {
-    return this.root.locator('.lx-header-data .heading-4');
+    return this.getHeader().locator('.lx-expander-label');
   }
 
   getDescription() {
-    return this.root.locator('.lx-header-data .lx-description');
+    return this.getHeader().locator('.lx-expander-description');
+  }
+
+  getIcon() {
+    return new IconComponent({ parent: this.getHeader().locator('.lx-icon-wrapper') });
   }
 
   getChevronIcon() {
-    return new IconComponent({ parent: this.root.locator('.lx-chevron-icon') });
+    return new IconComponent({ parent: this.getHeader().locator('.lx-chevron-icon') });
   }
 
   getInvalidationMessage() {
-    return this.root.locator('.lx-invalidation-message');
+    return this.getBody().locator(':scope > .lx-invalidation-message');
   }
 
   getBadge() {
-    return new BadgeComponent({ parent: this.root });
+    return new BadgeComponent({ parent: this.getHeader(), directChild: true });
   }
 
   /**
