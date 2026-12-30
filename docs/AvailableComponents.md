@@ -67,7 +67,7 @@ Use `AppendableListComponent` for LX appendable lists.
   - `getContent()` - returns the item content **component**. _Async_.
     - If `expandable` - returns data block **component** (`DataBlockComponent`), which holds the header, the actions and, in its body, the item form. Use its getters for those.
     - Otherwise - returns form **component** (`FormComponent`), which holds the `customItem` slot rows.
-  - `getRemoveButton()` - returns the remove button **component** (`ButtonComponent`), not rendered while `readOnly` or for items hidden by `removeVisibleByAttribute` (or, without `expandable`, by `hideRemoveAttribute`). With `expandable` and other actions, the remove action is in the data block actions menu instead (action id `appendableListDelete`).
+  - `getRemoveButton()` - returns the remove button **component** (`ButtonComponent`), not rendered while `readOnly` or for items hidden by `removeVisibleByAttribute`. With `expandable` and other actions, the remove action is in the data block actions menu instead (action id `appendableListDelete`).
 - `getToolbar()` - returns the appendable list toolbar **component** (`ToolbarComponent`).
 
 ---
