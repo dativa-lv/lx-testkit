@@ -258,3 +258,55 @@ before deciding what to return, e.g., `getItemsWrapper`, `getItem`,
 > Some combinations are intentionally not supported (for example, asking for a
 toolbar on the `dropdown` variant). In those cases the component throws a
 clear error like `Toolbar is not available for variant: dropdown`.
+
+## Checking the lx-ui version
+
+Each testkit release targets one lx-ui version: its `@dativa-lv/lx-ui` peer dependency, exported
+from `@dativa-lv/lx-testkit/global-setup` as `LX_UI_PEER_VERSION`. The lx-ui version your project has installed comes from
+`node_modules/@dativa-lv/lx-ui/package.json`, where the lx-ui release pipeline writes it. The check
+compares the two once per test run, in the test runner. It never reads anything from the app in
+the browser.
+
+Add the ready-made global setup to `playwright.config`:
+
+```js
+export default defineConfig({
+  globalSetup: '@dativa-lv/lx-testkit/global-setup',
+  // ...
+});
+```
+
+If the project already has a global setup, list both:
+`globalSetup: ['@dativa-lv/lx-testkit/global-setup', './tests/e2e/globalSetup.js']`.
+
+| Installed lx-ui | Result |
+|---|---|
+| Same as the peer version | Logs `📦 lx-ui 2.3.18 matches lx-testkit` |
+| `0.0.1`, a linked lx-ui working copy | Logs that the check is skipped |
+| A different version | Warns, and the tests still run |
+| Not installed | Warns that the check could not run |
+
+The lookup starts in the folder of the Playwright config and goes up through the parent folders,
+the same way a package import is resolved. This covers hoisted and monorepo layouts.
+
+**E2E tests in a separate repository.** A repository that only holds tests has no lx-ui of its own.
+Add `@dativa-lv/lx-ui` to its `devDependencies` at the exact version the app under test uses, and
+update it together with the app, e.g. with Renovate.
+
+**Failing the run on a mismatch.** To stop the run instead of warning, e.g. in CI, write your own
+global setup:
+
+```js
+// tests/e2e/globalSetup.js
+import { checkLxUiVersion } from '@dativa-lv/lx-testkit/global-setup';
+
+export default () => checkLxUiVersion({ strict: true });
+```
+
+The version helpers are exported only from `@dativa-lv/lx-testkit/global-setup`, not from the main
+entry, so specs never load them.
+
+`checkLxUiVersion({ root, lxUiVersion, strict })` returns `{ lxUiVersion, lxUiPeerVersion, matches }`.
+`root` is the project folder to look up lx-ui from (the working directory by default), and
+`lxUiVersion` is a version that is already known, used instead of the lookup. To only read the
+installed version, use `findLxUiVersion(root)`.

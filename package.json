@@ -22,6 +22,10 @@
     "./accessibility": {
       "types": "./dist/types/accessibility/index.d.ts",
       "default": "./src/accessibility/index.js"
+    },
+    "./global-setup": {
+      "types": "./dist/types/globalSetup.d.ts",
+      "default": "./src/globalSetup.js"
     }
   },
   "bin": {

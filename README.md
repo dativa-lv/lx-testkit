@@ -108,6 +108,13 @@ The package ships TypeScript declarations for both entry points (`@dativa-lv/lx-
 their tests (TypeScript, or JavaScript with `checkJs`), a call to a method that a testkit upgrade
 removed or renamed fails the typecheck instead of a test run.
 
+## lx-ui version
+
+Each testkit release targets the lx-ui version in its peer dependency. Add
+`globalSetup: '@dativa-lv/lx-testkit/global-setup'` to the Playwright config to check, once per
+run, that your project has that lx-ui version installed. See the
+[Tester Guide](docs/TesterGuide.md#checking-the-lx-ui-version).
+
 ## Read the docs
 
 For full API details and conventions, read:
